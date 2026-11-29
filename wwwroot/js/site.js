@@ -51,8 +51,13 @@ function highlightJs(code) {
 
 function highlightShell(code) {
     return code.split('\n').map(line => {
-        const m = line.match(/^(\s*)(\S+)(.*)$/);
-        return m ? `${m[1]}<span class="tok-fn">${escape(m[2])}</span>${escape(m[3])}` : escape(line);
+        // 공백 뒤의 # 부터는 주석
+        const hash = line.search(/(^|\s)#/);
+        const comment = hash < 0 ? '' : line.slice(hash);
+        const body = hash < 0 ? line : line.slice(0, hash);
+        const m = body.match(/^(\s*)(\S+)(.*)$/);
+        const html = m ? `${m[1]}<span class="tok-fn">${escape(m[2])}</span>${escape(m[3])}` : escape(body);
+        return comment ? `${html}<span class="tok-comment">${escape(comment)}</span>` : html;
     }).join('\n');
 }
 

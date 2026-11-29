@@ -2,7 +2,7 @@
 
 export const keywords = new Set(['if', 'else', 'end', 'while', 'repeat', 'for', 'break', 'goto', 'func', 'param', 'endfunc', 'return', 'local', 'struct', 'endstruct',
     'ttl', 'endttl', 'try', 'catch', 'tried', 'throw']);
-const constants = new Set(['null', 'true', 'false', 'math.pi', 'math.tau', 'math.nan']);
+const constants = new Set(['null', 'true', 'false', 'math.pi', 'math.tau', 'math.nan', 'path.sep', 'path.altsep', 'path.pathsep', 'path.volsep']);
 // 기호: 이름을 끊는 글자 중 연산자가 아닌 것
 const prefixes = new Set([':', '[', ']', '@', '=', '(', ')']);
 // 연산자에 쓰이는 글자 (Jyuno 1.6.0부터, 이 글자들도 이름을 끊음)
@@ -24,7 +24,15 @@ export const builtins = new Set([
     ...['concat', 'join', 'format', 'compare', 'equals', 'isnullorempty', 'isnullorwhitespace', 'indexof', 'lastindexof', 'contains',
         'startswith', 'endswith', 'replace', 'substring', 'insert', 'remove', 'toupper', 'tolower', 'trim', 'trimstart', 'trimend',
         'padleft', 'padright', 'split', 'tochararray', 'charcode', 'fromcharcode'].map((name) => `string.${name}`),
-    'file.exist', 'file.read', 'file.write', 'file.remove', 'directory.now', 'directory.exist', 'directory.files', 'directory.list', 'directory.move',
+    // File (경로 명령어와 대부분의 파일 명령어는 Jyuno 1.7.1부터)
+    ...['exist', 'read', 'write', 'remove', 'append', 'readlines', 'writelines', 'appendlines', 'readbytes', 'writebytes', 'appendbytes',
+        'copy', 'move', 'replace', 'size', 'touch', 'createdtime', 'modifiedtime', 'accessedtime', 'isreadonly', 'setreadonly'].map((name) => `file.${name}`),
+    ...['now', 'cd', 'exist', 'create', 'remove', 'files', 'list', 'entries', 'move', 'copy', 'parent', 'root', 'isempty',
+        'createdtime', 'modifiedtime', 'accessedtime'].map((name) => `directory.${name}`),
+    ...['combine', 'join', 'filename', 'filenamewithoutext', 'extension', 'directory', 'root', 'full', 'relative', 'changeext',
+        'hasext', 'isrooted', 'isfullyqualified', 'endsinsep', 'trimsep', 'temp', 'tempfile', 'randomname'].map((name) => `path.${name}`),
+    // Runtime (Jyuno 1.8.0부터)
+    'runtime.load', 'runtime.exit', 'runtime.memorylimit', 'runtime.interpreters', 'interpret',
 ]);
 
 export const hostFunctions = new Set(['random', 'time.now', 'text.at', 'text.upper']);

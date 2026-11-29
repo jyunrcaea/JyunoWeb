@@ -192,6 +192,31 @@ public static class Examples
         console.writeline "파일 쓰기 성공: {1}" (file.read "/tmp/secret.txt")
         """);
 
+    public static readonly Example Files = new(
+        "files" ,
+        "파일과 경로" ,
+        "샌드박스 설정에서 'File'을 켜고 실행하세요. 브라우저 안의 가상 디스크에 폴더와 파일을 만들고, 줄 단위로 쓰고 읽은 뒤 지워요. path.*와 file.readlines, directory.create 같은 명령어는 1.7.1부터 쓸수 있어요." ,
+        """
+        // 설정에서 File을 켜고 실행하세요. (브라우저 안의 가상 디스크)
+        dir = path.combine (path.temp) "jyuno-notes"
+        directory.create dir
+        note = path.combine dir "todo.txt"
+        file.writelines note (list "Jyuno 1.8.0 써보기" "파일 명령어 익히기")
+        file.appendlines note "가이드 읽기"
+        for line (file.readlines note)
+            console.writeline "- {1}" line
+        end
+        console.writeline "{1}: {2}바이트, 확장자 {3}" (path.filename note) (file.size note) (path.extension note)
+        file.copy note (path.changeext note ".bak")
+        for f (directory.files dir)
+            console.writeline "폴더 안: {1}" (path.filename f)
+        end
+        directory.remove dir true
+        if !(directory.exist dir)
+            console.writeline "다 쓴 폴더는 지웠어요."
+        end
+        """);
+
     public static readonly Example Host = new(
         "host" ,
         "호스트 함수: 숫자 맞히기" ,
@@ -682,7 +707,8 @@ public static class Examples
         ("흐름 제어", new[] { Gugudan, FizzBuzz, Goto, Stars }),
         ("함수", new[] { Functions, Math }),
         ("배열과 문자열", new[] { Arrays, Split, BubbleSort, Sieve }),
-        ("시간 제한과 예외 처리 (NEW)", new[] { TryCatch, Ttl }),
+        ("시간 제한과 예외 처리", new[] { TryCatch, Ttl }),
+        ("파일 (NEW)", new[] { Files }),
         ("연산자", new[] { Operators, StructOperators }),
         ("구조체", new[] { Structs, Geometry }),
         ("컬렉션과 문자열 함수", new[] { CollectionFunctions, StringFunctions }),
