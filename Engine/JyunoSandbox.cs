@@ -98,7 +98,7 @@ public static partial class JyunoSandbox
     /// <summary>
     /// Native JS: 스크립트를 JavaScript로 변환합니다. (실행은 워커가 브라우저의 JS 엔진으로 함)
     /// 전역 이름은 C# 실행과 같은 설정의 런타임에서 가져오므로, 켜지 않은 명령어 묶음은 존재하지 않는 이름이 됩니다.
-    /// File 명령어는 Native JS에서 지원하지 않습니다.
+    /// File 명령어는 켜지 않습니다. (JyunoSdk.NativeJs 0.7.0부터 Node.js의 fs로 실행하지만, 브라우저에는 fs가 없음)
     /// </summary>
     [JSExport]
     public static string CompileNativeJs(string code , string optionsJson)

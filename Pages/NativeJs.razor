@@ -10,7 +10,7 @@
     <div class="hero-glow"></div>
     <div class="container nj-hero-inner">
         <a class="pill" href="https://github.com/jyunrcaea/JyunoSdk/wiki/Native-JS" target="_blank" rel="noopener">
-            <span class="pill-tag">연구 → 도입</span> Jyuno 1.6.1 · JyunoSdk 0.5.0 →
+            <span class="pill-tag">연구 → 도입</span> Jyuno 1.8.0 · JyunoSdk 0.8.0 →
         </a>
         <h1>Jyuno를 JavaScript로,<br /><span class="grad">약 190배</span> 빠르게</h1>
         <p class="lead">
@@ -303,7 +303,9 @@
             }
         </div>
         <div class="callout nj-callout">
-            문제 풀기 풀이 53개, 플레이그라운드 예제 19개, Jyuno.Tests 스크립트 299개 중 goto 제약에 걸린 코드는 <b>0개</b>였어요. 그 밖에 <code>file.*</code> 명령어는 지원하지 않고, <code>math.sin</code> 같은 초월 함수는 엔진의 수학 라이브러리 차이로 마지막 비트가 다를수 있습니다. 구조체(1.5.0)는 JyunoSdk 0.4.0부터 지원하며, 구조체 안에서 다른 구조체를 정의하는 경우만 쓸수 없어요. 연산자와 구조체의 연산자 함수(1.6.0)는 JyunoSdk 0.5.0부터 지원해요.
+            문제 풀기 풀이 53개, 플레이그라운드 예제 19개, Jyuno.Tests 스크립트 299개 중 goto 제약에 걸린 코드는 <b>0개</b>였어요. 그 밖에 <code>math.sin</code> 같은 초월 함수는 엔진의 수학 라이브러리 차이로 마지막 비트가 다를수 있습니다.
+            구조체(1.5.0)는 JyunoSdk 0.4.0부터(구조체 안에서 다른 구조체를 정의하는 경우만 제외), 연산자와 구조체의 연산자 함수(1.6.0)는 0.5.0부터, <code>ttl</code>과 <code>try</code>/<code>catch</code>/<code>throw</code>(1.7.0), 파일 명령어(<code>file.*</code>, <code>directory.*</code>, <code>path.*</code>, 1.7.1)는 0.7.0부터 지원해요.
+            파일 명령어는 Node.js의 <code>fs</code>로 실행하므로, 이 사이트의 플레이그라운드에서는 C# 인터프리터에서만 켜집니다.
         </div>
     </div>
 </section>
@@ -420,8 +422,8 @@
             "add가 언제든 바뀔수 있다면 add2(a, b)처럼 바로 부를수 없어요. 막아 두면 모든 내장 함수 호출이 빠른 경로를 탑니다."),
         new("블록 안으로 들어가는 goto 금지", "if (less x 0)\n    inner:\n    x = 0\nend\ngoto inner", "Native JS 제약: goto로 블록(if, while, repeat, for) 안쪽으로 들어갈수 없습니다.",
             "JS에는 블록 안쪽으로 뛰어드는 점프가 없어요. 같은 블록이나 바깥 블록으로 가는 goto(반복문 탈출, 뒤로 가는 루프)는 모두 됩니다."),
-        new("ttl, try/catch/throw는 아직", "ttl 0.5\n    x = 1\nendttl", "Native JS 제약: 시간 제한 블록(ttl)은 아직 쓸수 없습니다.",
-            "Jyuno 1.7.0에서 새로 생긴 문법이라 아직 JS로 옮기지 않았어요. try/catch를 옮길 때는 메모리 한도 오류가 catch에 잡히지 않도록 인터프리터와 같은 규칙을 지켜야 해요."),
+        new("다른 인터프리터 만들기 금지 (1.8.0)", "r = interpret \"worker.jyuno\"\nr.run", "Native JS 제약: 'interpret'(다른 인터프리터를 만들거나 다루는 명령어)은/는 쓸수 없습니다.",
+            "런타임 명령어를 켰을 때만 해당돼요. JS에는 같은 전역 함수를 쓰면서 다른 스레드에서 도는 인터프리터를 만들 방법이 없어요. runtime.load는 맨 위에서 문자열 상수로 불러올 때만 변환할 때 함께 옮길수 있는데, 이것도 아직은 지원하지 않아요. runtime.exit와 runtime.memorylimit은 변환됩니다."),
     };
 
     //─────────── 연혁 ───────────
@@ -434,8 +436,10 @@
         new(true, "JyunoSdk 0.4.0", "Jyuno 1.5.0의 구조체(struct)를 Native JS에서도 지원해요. 구조체마다 고정 모양 JS 클래스를 만들고, 넣을 때만 깊은 복사를 해요. (구조체 안에서 다른 구조체를 정의하는 경우만 제약)"),
         new(true, "JyunoSdk 0.4.1", "인터프리터와 결과가 다르던 구조체 경우 3가지를 고쳤어요. (반복문 안에서 다시 실행되는 param, add로 리스트에 넣은 구조체 값, 구조체 필드의 필드에 대입)"),
         new(true, "JyunoSdk 0.5.0", "Jyuno 1.6.0의 연산자(+, ==, &&, ?:, x += 1 등)와 구조체의 연산자 함수(func +)를 Native JS에서도 지원해요. &&, ||, ??, ?:는 필요한 쪽만 계산하고, 연산자를 섞은 무작위 스크립트 4,000개에서 인터프리터와 결과가 모두 같았어요."),
-        new(true, "JyunoSdk 0.6.0", "Jyuno 1.7.0의 메모리 한도를 Native JS에서도 지원해요. 리스트나 문자열이 끝없이 커지면 V8이 탭을 죽이기 전에 run({ memoryLimit })의 한도(기본 256MB)에서 Jyuno 오류로 멈춥니다. ttl과 try/catch는 아직 제약이에요."),
+        new(true, "JyunoSdk 0.6.0", "Jyuno 1.7.0의 메모리 한도를 Native JS에서도 지원해요. 리스트나 문자열이 끝없이 커지면 V8이 탭을 죽이기 전에 run({ memoryLimit })의 한도(기본 256MB)에서 Jyuno 오류로 멈춥니다."),
         new(true, "플레이그라운드 실험 옵션", "샌드박스 설정에서 Native JS를 켜고 끌수 있어요. 기본값은 아직 C# 인터프리터입니다."),
+        new(true, "JyunoSdk 0.7.0", "Jyuno 1.7.0의 시간 제한(ttl)과 예외 처리(try/catch/tried, throw), 1.7.1의 파일·디렉토리·경로 명령어(file.*, directory.*, path.*)를 Native JS에서도 지원해요. 메모리 한도와 ttl의 시간 초과는 인터프리터처럼 catch에 잡히지 않고, 파일 명령어는 Node.js의 fs로 인터프리터와 같은 결과를 내도록 차등 테스트로 맞췄어요."),
+        new(true, "JyunoSdk 0.8.0", "Jyuno 1.8.0과 .NET 11로 올렸어요. 런타임 명령어 중 runtime.exit와 runtime.memorylimit을 변환하고, interpret와 다른 파일을 불러오는 runtime.load는 변환하기 전에 줄 번호와 함께 알려줍니다."),
         new(false, "채점을 Native JS로", "지금의 시간 제한은 WASM 인터프리터 속도에 맞춰져 있어서, 바꾸려면 시간 제한을 다시 정해야 해요."),
         new(false, "화면까지 JavaScript로 (선택)", "화면도 JS로 옮기면 .NET 다운로드(약 2 MB)가 사라집니다. 화면을 다시 만들어야 해서 선택 사항이에요."),
     };
@@ -538,7 +542,7 @@
         public string Detail { get; set; } = "";
         public string? Value { get; set; }
     }
-    readonly Lane interpLane = new() { Name = "C# 인터프리터 (WASM)", Detail = "Jyuno 1.6.1 인터프리터를 워커의 .NET 런타임에서 실행" };
+    readonly Lane interpLane = new() { Name = "C# 인터프리터 (WASM)", Detail = "Jyuno 1.8.0 인터프리터를 워커의 .NET 런타임에서 실행" };
     readonly Lane nativeLane = new() { Name = "Native JS", Native = true, Detail = "JyunoSdk.NativeJs로 변환해서 워커의 JS 엔진으로 실행" };
     bool raceRunning;
     string raceStatus = "‘경주 시작’을 누르면 실행용 워커를 준비하고 두 엔진을 차례로 실행해요.";
@@ -563,7 +567,7 @@
             lane.Value = null;
             lane.Running = false;
         }
-        interpLane.Detail = "Jyuno 1.6.1 인터프리터를 워커의 .NET 런타임에서 실행";
+        interpLane.Detail = "Jyuno 1.8.0 인터프리터를 워커의 .NET 런타임에서 실행";
         nativeLane.Detail = "JyunoSdk.NativeJs로 변환해서 워커의 JS 엔진으로 실행";
         raceRatio = null;
         raceError = null;

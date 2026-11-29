@@ -152,7 +152,8 @@ function runNative(code, stdin, optionsJson, options) {
     if (!compiled.ok)
         return { ...base, status: compiled.status, message: compiled.message, line: compiled.line };
     if (options.file)
-        post('notice', 'Native JS는 File 명령어(file.*, directory.*)를 지원하지 않습니다.');
+        // JyunoSdk.NativeJs는 0.7.0부터 파일 명령어를 Node.js의 fs로 실행하지만, 브라우저에는 fs가 없으므로 이 사이트는 켜지 않음
+        post('notice', '이 사이트의 Native JS는 File 명령어(file.*, directory.*, path.*)를 켜지 않아요. Native JS를 끄면 C# 인터프리터의 가상 디스크에서 실행해요.');
     // 생성된 코드는 전역 변수 JyunoProgram을 정의함. sourceURL은 오류가 난 줄을 스택 트레이스에서 찾는데 쓰임
     const program = new Function(compiled.code + '\n//# sourceURL=jyuno-program.js\nreturn JyunoProgram;')();
     const output = new OutputBuffer();

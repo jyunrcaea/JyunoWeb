@@ -300,7 +300,50 @@
             </ul>
             <CodeBlock Code="@Rethrow" Runnable="true" />
             <div class="callout">잡을수 없는 오류도 있어요. 프로그램(C#)이 정한 한도(메모리 한도, 함수 호출 깊이 200번), 실행 취소, ttl의 시간 초과, <code>end</code>가 빠진 것 같은 블록 구조의 문법 오류는 <code>catch</code>를 지나쳐서 스크립트를 끝냅니다. 잡지 않은 <code>throw</code>도 스크립트를 끝내요.</div>
-            <div class="callout">Native JS는 아직 ttl과 try/catch/throw를 지원하지 않아요. 플레이그라운드에서 Native JS를 켰다면 샌드박스 설정에서 끄고 실행하세요.</div>
+            <div class="callout">Native JS도 JyunoSdk 0.7.0(Jyuno 1.7.1)부터 ttl과 try/catch/tried/throw를 변환해요. 플레이그라운드의 샌드박스 설정에서 Native JS를 켜고 실행해 보세요. Native JS의 ttl은 줄마다가 아니라 반복과 함수 호출에서 시간을 확인합니다.</div>
+        </section>
+
+        <section id="runtime">
+            <h2>런타임 명령어 runtime.load / runtime.exit / interpret <span class="tag tag-green">1.8.0</span></h2>
+            <p>다른 스크립트 파일을 불러오거나, 같은 런타임에 새 인터프리터를 만들어 따로 실행할수 있어요. 스크립트가 파일을 읽고 스레드를 만들수 있으므로, 프로그램(C#)이 <code>Runtime</code> 명령어 묶음을 켰을 때만 쓸수 있습니다. (<a href="csharp#runtime-commands">C#에서 켜기</a>)</p>
+            <div class="callout">이 사이트의 플레이그라운드는 브라우저에서 새 스레드를 만들수 없어서 런타임 명령어를 켜지 않아요. 아래 예제는 <a href="https://github.com/jyunrcaea/JyunoSdk" target="_blank" rel="noopener">JyunoSdk</a>로 <code>jyuno run main.jyuno --runtime</code>처럼 실행해 보세요.</div>
+
+            <h3>runtime.load로 파일 불러오기</h3>
+            <p><code>runtime.load (경로)</code>는 스크립트 파일을 불러와서 지금 인터프리터의 최상위 영역에서 실행해요. 파일이 만든 함수/변수/구조체를 불러온 뒤에 그대로 쓸수 있고, 파일이 <code>return</code>한 값이 <code>runtime.load</code>의 값입니다.</p>
+            <CodeBlock Code="@LoadLibrary" Title="library.jyuno" />
+            <CodeBlock Code="@LoadMain" Title="main.jyuno" />
+            <ul>
+                <li>상대 경로는 그 줄이 있는 스크립트 파일의 디렉토리를 기준으로 찾아요. (<code>lib/a.jyuno</code> 안의 <code>runtime.load "b.jyuno"</code>는 <code>lib/b.jyuno</code>)</li>
+                <li>함수 안에서 불러와도 최상위 영역에 만들어지고, 같은 인터프리터에서 실행하므로 쓸수 있는 명령어와 삭제/대입 금지 같은 설정도 그대로예요.</li>
+                <li>불러온 파일 안의 <code>goto</code> 줄 번호와 레이블, 블록(<code>if</code> ~ <code>end</code> 등)은 그 파일 안에서만 통해요.</li>
+                <li>파일이 없거나 읽을수 없으면 <code>catch</code>로 잡을수 있는 오류가 나요. 같은 파일을 여러번 불러오면 그때마다 다시 실행합니다.</li>
+            </ul>
+
+            <h3>runtime.exit로 바로 끝내기</h3>
+            <p><code>return</code>과 달리 함수 안이나 불러온 파일 안에서도 스크립트를 바로 끝내고, 최상위에서 <code>return</code>한 것처럼 그 값을 돌려줘요. (값을 생략하면 <code>null</code>) <code>catch</code>로 잡을수 없고, <code>ttl</code> 블록도 그대로 빠져나갑니다.</p>
+            <CodeBlock Code="@RuntimeExit" />
+
+            <h3>interpret로 다른 인터프리터 실행하기</h3>
+            <p><code>interpret (경로)</code>는 같은 런타임에 새 인터프리터를 만들고, 그 인터프리터를 가리키는 구조체 값을 돌려줘요. 만들기만 하고 아직 실행하지는 않습니다.</p>
+            <CodeBlock Code="@InterpretWorker" Title="worker.jyuno" />
+            <CodeBlock Code="@Interpret" Title="main.jyuno" />
+            <table class="table">
+                <thead><tr><th>멤버</th><th>설명</th></tr></thead>
+                <tbody>
+                    <tr><td><code>r.run</code></td><td>다른 스레드에서 실행을 시작하고 바로 돌아와요. 실행중에 다시 <code>run</code>하면 오류이고, 끝난 뒤에는 다시 실행할수 있어요.</td></tr>
+                    <tr><td><code>r.await</code></td><td>인터프리터가 끝날 때까지(성공 여부와 관계없이) 기다려요. <code>ttl</code> 안에서 기다리면 제한 시간까지만 기다립니다.</td></tr>
+                    <tr><td><code>r.running</code></td><td>실행중인지 (<code>true</code>/<code>false</code>)</td></tr>
+                    <tr><td><code>r.return</code></td><td>마지막 실행의 반환값 (<code>runtime.exit</code>의 값 포함, 실행중이거나 오류가 났다면 <code>null</code>)</td></tr>
+                    <tr><td><code>r.error</code></td><td>마지막 실행이 성공했다면 <code>null</code>, 아니라면 오류 메시지</td></tr>
+                    <tr><td><code>r.id</code>, <code>r.file</code></td><td>인터프리터 번호(만든 순서)와 스크립트 파일의 절대 경로</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>새 인터프리터는 프로그램이 추가한 함수를 포함한 전역 함수/변수를 같이 쓰지만, 변수는 따로예요. 결과는 <code>r.return</code>과 <code>r.error</code>로 받습니다.</li>
+                <li>메모리 한도, 호출 깊이 제한, 삭제/대입 금지 같은 설정을 물려받고, <code>run</code>한 인터프리터가 취소되면 함께 멈춰요.</li>
+                <li><code>runtime.interpreters</code>는 같은 런타임의 인터프리터 목록(<code>interpret</code> 값의 리스트, 만든 순서), <code>runtime.memorylimit</code>은 지금 인터프리터의 메모리 한도(바이트, <code>0</code>이면 제한 없음)예요. 둘 다 읽기 전용입니다.</li>
+            </ul>
+            <div class="callout">Native JS는 JyunoSdk 0.8.0부터 <code>runtime.exit</code>와 <code>runtime.memorylimit</code>을 변환해요. <code>runtime.load</code>, <code>interpret</code>, <code>runtime.interpreters</code>는 아직 C# 인터프리터에서만 쓸수 있습니다.</div>
         </section>
 
         <section id="commands">
@@ -359,12 +402,37 @@
             </table>
 
             <h3>파일 <span class="tag tag-red">File · 주의</span></h3>
-            <p>사용자의 파일과 디렉터리를 다룰수 있으므로 기본값에는 포함되지 않습니다.</p>
+            <p>사용자의 파일과 디렉터리를 다룰수 있으므로 기본값에는 포함되지 않습니다. 첫 줄의 명령어 외에는 1.7.1부터 쓸수 있어요. 경로가 문자열이 아니거나 파일 작업이 실패하면(파일 없음, 권한 없음 등) <code>catch</code>로 잡을수 있는 오류가 납니다. 플레이그라운드에서는 브라우저 안의 가상 디스크에서만 동작해요.</p>
             <table class="table">
                 <thead><tr><th>명령어</th><th>설명</th></tr></thead>
                 <tbody>
-                    <tr><td><code>file.exist</code>, <code>file.read</code>, <code>file.write</code>, <code>file.remove</code></td><td>파일 확인, 읽기, 쓰기, 삭제</td></tr>
-                    <tr><td><code>directory.now</code>, <code>directory.exist</code>, <code>directory.files</code>, <code>directory.list</code>, <code>directory.move</code></td><td>현재 경로, 디렉터리 확인, 목록, 이동</td></tr>
+                    <tr><td><code>file.exist</code>, <code>file.read</code>, <code>file.write</code>, <code>file.remove</code></td><td>파일 확인, 읽기(없으면 <code>null</code>), 쓰기(덮어쓰기), 삭제</td></tr>
+                    <tr><td><code>file.append</code>, <code>file.readlines</code>, <code>file.writelines</code>, <code>file.appendlines</code> <span class="tag tag-green">1.7.1</span></td><td>이어 쓰기, 줄 단위로 읽기(문자열 배열) / 쓰기 / 이어 쓰기</td></tr>
+                    <tr><td><code>file.readbytes</code>, <code>file.writebytes</code>, <code>file.appendbytes</code> <span class="tag tag-green">1.7.1</span></td><td>바이트(0~255 정수 배열)로 읽기, 쓰기, 이어 쓰기</td></tr>
+                    <tr><td><code>file.copy</code>, <code>file.move</code>, <code>file.replace</code> <span class="tag tag-green">1.7.1</span></td><td>복사, 이동(이름 바꾸기), 원자적 교체 (덮어쓰기 / 백업 인자)</td></tr>
+                    <tr><td><code>file.size</code>, <code>file.touch</code>, <code>file.isreadonly</code>, <code>file.setreadonly</code> <span class="tag tag-green">1.7.1</span></td><td>크기(바이트), 빈 파일 만들기 또는 수정 시각 갱신, 읽기 전용 확인 / 설정</td></tr>
+                    <tr><td><code>file.createdtime</code>, <code>file.modifiedtime</code>, <code>file.accessedtime</code> <span class="tag tag-green">1.7.1</span></td><td>생성 / 수정 / 접근 시각 (Unix 밀리초)</td></tr>
+                    <tr><td><code>directory.now</code>, <code>directory.exist</code>, <code>directory.files</code>, <code>directory.list</code>, <code>directory.move</code></td><td>현재 경로, 디렉터리 확인, 파일 / 하위 디렉터리 목록 (1.7.1부터 패턴, 재귀 인자), 이동</td></tr>
+                    <tr><td><code>directory.cd</code>, <code>directory.create</code>, <code>directory.remove</code>, <code>directory.copy</code>, <code>directory.entries</code> <span class="tag tag-green">1.7.1</span></td><td>작업 디렉터리 바꾸기, 만들기, 삭제(재귀 인자), 복사, 파일과 디렉터리 목록</td></tr>
+                    <tr><td><code>directory.parent</code>, <code>directory.root</code>, <code>directory.isempty</code>, <code>directory.createdtime</code> 등 <span class="tag tag-green">1.7.1</span></td><td>상위 디렉터리, 루트, 비었는지, 생성 / 수정 / 접근 시각</td></tr>
+                    <tr><td><code>path.combine</code>, <code>path.join</code>, <code>path.full</code>, <code>path.relative</code> <span class="tag tag-green">1.7.1</span></td><td>경로 합치기 (루트로 시작하면 앞을 버림 / 단순 연결), 절대 경로, 상대 경로</td></tr>
+                    <tr><td><code>path.filename</code>, <code>path.filenamewithoutext</code>, <code>path.extension</code>, <code>path.directory</code>, <code>path.root</code>, <code>path.changeext</code> <span class="tag tag-green">1.7.1</span></td><td>경로의 각 부분 읽기, 확장자 바꾸기</td></tr>
+                    <tr><td><code>path.hasext</code>, <code>path.isrooted</code>, <code>path.isfullyqualified</code>, <code>path.endsinsep</code>, <code>path.trimsep</code> <span class="tag tag-green">1.7.1</span></td><td>경로 검사, 끝의 구분자 지우기</td></tr>
+                    <tr><td><code>path.temp</code>, <code>path.tempfile</code>, <code>path.randomname</code> <span class="tag tag-green">1.7.1</span></td><td>임시 폴더, 임시 파일 만들기, 무작위 이름</td></tr>
+                    <tr><td><code>path.sep</code>, <code>path.altsep</code>, <code>path.pathsep</code>, <code>path.volsep</code> <span class="tag tag-green">1.7.1</span></td><td>경로 구분자 (상수)</td></tr>
+                </tbody>
+            </table>
+
+            <h3>런타임 <span class="tag tag-red">Runtime · 주의</span> <span class="tag tag-green">1.8.0</span></h3>
+            <p>스크립트가 다른 스크립트 파일을 읽고 스레드를 만들수 있으므로 기본값에는 포함되지 않습니다. 자세한 내용은 <a href="guide#runtime">런타임 명령어</a>를 참고하세요.</p>
+            <table class="table">
+                <thead><tr><th>명령어</th><th>설명</th></tr></thead>
+                <tbody>
+                    <tr><td><code>runtime.load (경로)</code></td><td>스크립트 파일을 불러와서 지금 인터프리터에서 실행. 파일이 <code>return</code>한 값을 반환</td></tr>
+                    <tr><td><code>runtime.exit</code> / <code>runtime.exit (값)</code></td><td>함수 안에서도 인터프리터를 바로 끝냄</td></tr>
+                    <tr><td><code>runtime.memorylimit</code></td><td>지금 인터프리터의 메모리 한도 (바이트, 읽기 전용)</td></tr>
+                    <tr><td><code>runtime.interpreters</code></td><td>같은 런타임의 인터프리터 목록 (읽기 전용)</td></tr>
+                    <tr><td><code>interpret (경로)</code></td><td>같은 런타임에 새 인터프리터를 만듦 (<code>r.run</code>, <code>r.await</code>, <code>r.return</code>, <code>r.error</code> 등)</td></tr>
                 </tbody>
             </table>
         </section>
@@ -397,6 +465,7 @@
         ("struct", "구조체"),
         ("ttl", "시간 제한 ttl"),
         ("try", "예외 처리 try"),
+        ("runtime", "런타임 명령어"),
         ("commands", "명령어 레퍼런스"),
         ("tips", "팁"),
     };
@@ -704,6 +773,67 @@
                 console.writeline "{1}원을 꺼내지 못했어요: {2}" amount e
             tried
         end
+        """;
+
+    const string LoadLibrary = """
+        func greet
+            param name
+            return "안녕하세요, " + name + "님!"
+        endfunc
+
+        version = "1.0"
+        return "library " + version
+        """;
+
+    const string LoadMain = """
+        loaded = runtime.load "library.jyuno"
+        console.writeline loaded
+        console.writeline (greet "Jyunni")
+        try
+            runtime.load "없는파일.jyuno"
+        catch e
+            console.writeline "불러오지 못했어요: {1}" e
+        tried
+        """;
+
+    const string RuntimeExit = """
+        func check
+            param score
+            if score < 0
+                console.writeline "점수가 이상해요. 바로 끝낼게요."
+                runtime.exit -1
+            end
+            return score
+        endfunc
+
+        console.writeline (check 90)
+        try
+            check -5
+        catch e
+            console.writeline "catch로는 잡히지 않아요."
+        tried
+        console.writeline "이 줄은 실행되지 않아요."
+        """;
+
+    const string InterpretWorker = """
+        total = 0
+        for i (array.range 1 1001)
+            total += i
+        end
+        return total
+        """;
+
+    const string Interpret = """
+        r = interpret "worker.jyuno"
+        r.run
+        console.writeline "worker가 계산하는 동안 다른 일을 해요."
+        r.await
+        if r.error == null
+            console.writeline "결과: {1}" r.return
+        else
+            console.writeline "오류: {1}" r.error
+        end
+        console.writeline "인터프리터 {1}개" (length runtime.interpreters)
         """;
 
     const string Rethrow = """
