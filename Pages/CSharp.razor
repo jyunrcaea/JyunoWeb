@@ -30,14 +30,14 @@
         </nav>
         <section id="install">
             <h2>설치</h2>
-            <p>NuGet에서 설치할수 있습니다. 1.8.0부터 .NET 11 이상이 필요해요. (1.7.1까지는 .NET 6 이상)</p>
+            <p>NuGet에서 설치할수 있습니다. 1.8.1부터 .NET Standard 2.1을 지원해서 .NET Core 3.0 이상(.NET 5~11), Mono 6.4 이상, Unity 2021.2 이상에서 쓸수 있어요. (1.8.0은 .NET 11 이상, 1.7.1까지는 .NET 6 이상, .NET Framework는 쓸수 없음)</p>
             <CodeBlock Code="dotnet add package Jyuno" Lang="shell" />
         </section>
 
         <section id="quickstart">
             <h2>빠른 시작</h2>
             <CodeBlock Code="@Quick" Lang="csharp" Title="Program.cs" />
-            <p>먼저 <code>Runtime</code>을 만들고, 거기서 <code>Interpreter</code>를 만들어 실행합니다.</p>
+            <p>먼저 <code>Runtime</code>을 만들어 스크립트가 쓸 명령어 묶음을 추가하고, 거기서 <code>Interpreter</code>를 만들어 실행합니다.</p>
         </section>
 
         <section id="runtime">
@@ -45,21 +45,22 @@
             <p>Jyuno의 실행 관리자입니다. 여기에 전역 함수와 변수를 추가하고, 여기서 인터프리터를 만듭니다.</p>
             <p>스크립트를 하나만 실행한다면 필요 없어 보일수 있지만, 여러 스크립트를 실행할 때 인터프리터마다 함수를 추가하는 과정을 생략하려고 런타임으로 묶습니다. 런타임에 추가한 함수/변수는 그 런타임에서 만든 모든 인터프리터가 쓸수 있어요.</p>
 
-            <h3 id="commands">명령어 묶음 고르기</h3>
-            <p>생성자에 <code>AddJyunoCommandType</code> 플래그를 넘겨, 스크립트가 쓸수 있는 기본 명령어를 고릅니다.</p>
+            <h3 id="commands">명령어 묶음 고르기 <span class="tag tag-green">1.9.0</span></h3>
+            <p><code>new Runtime()</code>에는 int, add, equal 같은 필수 명령어만 들어 있어요. 스크립트가 쓸 명령어는 <code>AddCommands</code>에 <code>JyunoCommandSetup</code> 묶음을 넘겨 추가합니다.</p>
             <table class="table">
-                <thead><tr><th>플래그</th><th>포함되는 명령어</th></tr></thead>
+                <thead><tr><th>묶음</th><th>포함되는 명령어</th></tr></thead>
                 <tbody>
-                    <tr><td><code>Essential</code></td><td>int, add, equal 같은 필수 명령어. 항상 포함되며 뺄수 없어요.</td></tr>
                     <tr><td><code>Console</code></td><td>console.write, console.readline 등</td></tr>
                     <tr><td><code>Math</code></td><td>math.sin, math.pow, math.pi 등</td></tr>
+                    <tr><td><code>DateTime</code> <span class="tag tag-green">1.9.0</span></td><td>datetime, timespan, datetime.now, datetime.parse 등 날짜와 시간 (<a href="guide#datetime">문법 가이드</a>)</td></tr>
                     <tr><td><code>File</code> <span class="tag tag-red">주의</span></td><td>file.read, file.write, directory.list, path.combine 등. 사용자의 파일을 다룰수 있어요. (경로 명령어와 대부분의 파일 명령어는 1.7.1부터)</td></tr>
                     <tr><td><code>Runtime</code> <span class="tag tag-red">주의</span> <span class="tag tag-green">1.8.0</span></td><td>runtime.load, runtime.exit, interpret 등. 다른 스크립트 파일을 읽고 새 스레드를 만들수 있어요. (<a href="csharp#runtime-commands">아래</a>)</td></tr>
-                    <tr><td><code>Default</code></td><td>Essential | Console | Math (보안에 해가 없는 기본 기능)</td></tr>
+                    <tr><td><code>Default</code></td><td>Console + Math + DateTime (보안에 해가 없는 기본 기능)</td></tr>
                     <tr><td><code>All</code></td><td>File, Runtime까지 전부</td></tr>
                 </tbody>
             </table>
             <CodeBlock Code="@Flags" Lang="csharp" />
+            <div class="callout">1.8.x까지 쓰던 <code>new Runtime(Runtime.AddJyunoCommandType.Default)</code> 같은 플래그 생성자는 1.9.x까지만 남아 있고 2.0.0에서 없어져요. 1.8.x의 <code>new Runtime()</code>에 들어 있던 콘솔, 수학 명령어는 이제 <code>JyunoCommandSetup.Default</code>에 있습니다. (플래그의 <code>Default</code>에는 시간 명령어가 없으니 <code>AddCommands</code>로 옮기세요)</div>
 
             <h3 id="functions">함수와 변수 추가</h3>
             <p><code>AddFunction</code>은 인자 배열을 받아 값을 돌려주는 함수를, <code>AddVariable</code>은 getter/setter 쌍을 등록합니다. 이름에 점(<code>.</code>)을 넣어 <code>game.player.hp</code>처럼 네임스페이스처럼 쓸수 있어요.</p>
@@ -109,7 +110,7 @@
 
         <section id="runtime-commands">
             <h2>런타임 명령어 <span class="tag tag-green">1.8.0</span></h2>
-            <p><code>Runtime</code> 플래그를 켜면 스크립트가 다른 스크립트 파일을 불러오고(<code>runtime.load</code>), 같은 런타임에 새 인터프리터를 만들어 다른 스레드에서 실행하고(<code>interpret</code>), 함수 안에서도 바로 끝낼수(<code>runtime.exit</code>) 있어요. 스크립트 쪽 문법은 <a href="guide#runtime">문법 가이드</a>를 참고하세요.</p>
+            <p><code>JyunoCommandSetup.Runtime</code> 묶음을 추가하면 스크립트가 다른 스크립트 파일을 불러오고(<code>runtime.load</code>), 같은 런타임에 새 인터프리터를 만들어 다른 스레드에서 실행하고(<code>interpret</code>), 함수 안에서도 바로 끝낼수(<code>runtime.exit</code>) 있어요. 스크립트 쪽 문법은 <a href="guide#runtime">문법 가이드</a>를 참고하세요.</p>
             <CodeBlock Code="@RuntimeSetup" Lang="csharp" />
             <ul>
                 <li><b>경로 (<code>ScriptPath</code>)</b>: 스크립트의 상대 경로는 <code>Interpreter.ScriptPath</code> 파일이 있는 디렉토리를 기준으로 찾아요. <code>null</code>(기본값)이면 현재 작업 디렉토리가 기준이고, 불러온 파일 안의 줄은 그 파일의 디렉토리가 기준입니다. 같은 규칙을 <code>Runtime.ResolveScriptPath(path, scriptPath)</code>로도 쓸수 있어요.</li>
@@ -119,7 +120,7 @@
                 <li><b>다른 스레드</b>: <code>interpret</code>로 만든 인터프리터도 같은 런타임의 전역 함수를 쓰므로, 추가한 C# 함수와 변수는 여러 스레드에서 동시에 불릴수 있어요. 새 인터프리터의 오류는 프로그램에 던져지지 않고 스크립트의 <code>r.error</code>에 남습니다.</li>
             </ul>
             <CodeBlock Code="@RuntimeSafety" Lang="csharp" />
-            <div class="callout">새 인터프리터는 만든 인터프리터의 설정(<code>MemoryLimit</code>, 삭제/대입 금지 등)과 <code>CancellationToken</code>을 물려받아요. 다만 메모리 한도는 인터프리터마다 따로 재고 만들수 있는 인터프리터 수도 제한하지 않으므로, 믿을수 없는 스크립트에는 이 플래그를 켜지 않는 게 좋아요. 이 사이트의 플레이그라운드도 브라우저에서 새 스레드를 만들수 없어서 런타임 명령어를 켜지 않습니다.</div>
+            <div class="callout">새 인터프리터는 만든 인터프리터의 설정(<code>MemoryLimit</code>, 삭제/대입 금지 등)과 <code>CancellationToken</code>을 물려받아요. 다만 메모리 한도는 인터프리터마다 따로 재고 만들수 있는 인터프리터 수도 제한하지 않으므로, 믿을수 없는 스크립트에는 이 묶음을 추가하지 않는 게 좋아요. 이 사이트의 플레이그라운드도 브라우저에서 새 스레드를 만들수 없어서 런타임 명령어를 켜지 않습니다.</div>
         </section>
 
         <section id="prompt">
@@ -152,23 +153,33 @@
         using Jyuno;
 
         Runtime runtime = new();
+        runtime.AddCommands(JyunoCommandSetup.Default); // 콘솔, 수학, 시간 명령어
         Interpreter interpreter = runtime.Create(File.ReadAllLines("code.txt"));
         interpreter.Run();
         """;
 
     const string Flags = """
-        // 콘솔 + 수학 (기본값)
+        // 콘솔 + 수학 + 시간 (보통은 이것)
         var runtime = new Runtime();
+        runtime.AddCommands(JyunoCommandSetup.Default);
 
-        // 수학만 (콘솔 입출력도 막기)
-        var mathOnly = new Runtime(Runtime.AddJyunoCommandType.Math);
+        // 수학과 시간만 (콘솔 입출력은 막기)
+        var quiet = new Runtime();
+        quiet.AddCommands(JyunoCommandSetup.Math, JyunoCommandSetup.DateTime);
 
         // 모든 명령어 (신뢰할수 있는 스크립트에만!)
-        var trusted = new Runtime(Runtime.AddJyunoCommandType.All);
+        var trusted = new Runtime();
+        trusted.AddCommands(JyunoCommandSetup.All);
+
+        // 내 명령어도 묶음으로 만들어 한번에 추가
+        runtime.AddCommands(new JyunoCommandSetup(
+            functions: new[] { new JyunoCommandFunction("hello", args => "hi") },
+            properties: new[] { JyunoCommandProperty.Constant("version", 3L) }));
         """;
 
     const string AddFunctions = """
-        var runtime = new Runtime(Runtime.AddJyunoCommandType.Default);
+        var runtime = new Runtime();
+        runtime.AddCommands(JyunoCommandSetup.Default);
 
         // 함수: object?[] 인자 → object? 반환
         runtime.AddFunction("game.spawn", args => {
@@ -222,7 +233,8 @@
         """;
 
     const string RuntimeSetup = """
-        var runtime = new Runtime(Runtime.AddJyunoCommandType.Default | Runtime.AddJyunoCommandType.Runtime);
+        var runtime = new Runtime();
+        runtime.AddCommands(JyunoCommandSetup.Default, JyunoCommandSetup.Runtime);
 
         string path = Path.GetFullPath("scripts/main.jyuno");
         using var interpreter = runtime.Create(File.ReadAllLines(path));
@@ -249,7 +261,7 @@
         """;
 
     const string SdkUsage = """
-        dotnet tool install -g JyunoSdk   # 0.8.0부터 .NET 11 런타임 필요
+        dotnet tool install -g JyunoSdk   # 0.8.0부터 .NET 11 런타임 필요 (0.9.0: Jyuno 1.9.0)
         jyuno                              # 대화형 프롬프트
         jyuno run app.jyuno --runtime      # 런타임 명령어를 켜고 실행
         jyuno check app.jyuno              # 실행하지 않고 문법과 이름 검사

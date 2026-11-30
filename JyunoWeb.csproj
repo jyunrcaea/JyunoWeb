@@ -9,13 +9,14 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Jyuno는 문화권과 무관하게 동작하므로 ICU 데이터를 받지 않음 (다운로드 크기 절약) -->
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- 시간대를 켜도 ICU 없이는 지역 시간이 UTC로 남으므로 끔 (datetime.now는 C# 인터프리터에서 UTC, Native JS에서는 브라우저의 시간대) -->
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Jyuno" Version="1.8.0" />
+    <PackageReference Include="Jyuno" Version="1.9.0" />
     <!-- Native JS: Jyuno 코드를 JavaScript로 변환해서 .NET 인터프리터 대신 브라우저의 JS 엔진으로 실행 -->
-    <PackageReference Include="JyunoSdk.NativeJs" Version="0.8.0" />
+    <PackageReference Include="JyunoSdk.NativeJs" Version="0.9.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
   </ItemGroup>

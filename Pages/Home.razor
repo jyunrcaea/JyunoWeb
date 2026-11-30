@@ -8,7 +8,7 @@
     <div class="container hero-inner">
         <div class="hero-copy">
             <a class="pill" href="https://www.nuget.org/packages/Jyuno" target="_blank" rel="noopener">
-                <span class="pill-tag">NuGet</span> Jyuno 1.8.0 배포 중 →
+                <span class="pill-tag">NuGet</span> Jyuno 1.9.0 배포 중 →
             </a>
             <h1>
                 C# 앱에 <span class="grad">안전한 플러그인</span>을<br />
@@ -174,7 +174,7 @@
                 <div class="step-num">1</div>
                 <div class="step-body">
                     <h3>패키지 설치</h3>
-                    <p>NuGet에서 <code>Jyuno</code> 패키지를 추가합니다. 1.8.0부터 .NET 11 이상이 필요해요.</p>
+                    <p>NuGet에서 <code>Jyuno</code> 패키지를 추가합니다. .NET 5 이상, Unity 2021.2 이상처럼 .NET Standard 2.1을 지원하는 곳이면 돼요.</p>
                     <CodeBlock Code="dotnet add package Jyuno" Lang="shell" />
                 </div>
             </div>
@@ -279,8 +279,9 @@
     const string HeroHost = """
         using Jyuno;
 
-        // 콘솔, 수학 명령어만 허락 (파일 명령어는 없음)
-        var runtime = new Runtime(Runtime.AddJyunoCommandType.Default);
+        // 콘솔, 수학, 시간 명령어만 허락 (파일 명령어는 없음)
+        var runtime = new Runtime();
+        runtime.AddCommands(JyunoCommandSetup.Default);
 
         // 내 프로그램의 기능을 스크립트에 공개
         runtime.AddFunction("greet", args => {
@@ -323,7 +324,8 @@
         using Jyuno;
         using Jyuno.Language;
 
-        var runtime = new Runtime(Runtime.AddJyunoCommandType.Default);
+        var runtime = new Runtime();
+        runtime.AddCommands(JyunoCommandSetup.Default);
         runtime.AddFunction("player.heal", args => {
             player.Hp += Convert.ToInt32(args[0]);
             return player.Hp;

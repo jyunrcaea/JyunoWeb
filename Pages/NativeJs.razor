@@ -10,7 +10,7 @@
     <div class="hero-glow"></div>
     <div class="container nj-hero-inner">
         <a class="pill" href="https://github.com/jyunrcaea/JyunoSdk/wiki/Native-JS" target="_blank" rel="noopener">
-            <span class="pill-tag">연구 → 도입</span> Jyuno 1.8.0 · JyunoSdk 0.8.0 →
+            <span class="pill-tag">연구 → 도입</span> Jyuno 1.9.0 · JyunoSdk 0.9.0 →
         </a>
         <h1>Jyuno를 JavaScript로,<br /><span class="grad">약 190배</span> 빠르게</h1>
         <p class="lead">
@@ -304,7 +304,7 @@
         </div>
         <div class="callout nj-callout">
             문제 풀기 풀이 53개, 플레이그라운드 예제 19개, Jyuno.Tests 스크립트 299개 중 goto 제약에 걸린 코드는 <b>0개</b>였어요. 그 밖에 <code>math.sin</code> 같은 초월 함수는 엔진의 수학 라이브러리 차이로 마지막 비트가 다를수 있습니다.
-            구조체(1.5.0)는 JyunoSdk 0.4.0부터(구조체 안에서 다른 구조체를 정의하는 경우만 제외), 연산자와 구조체의 연산자 함수(1.6.0)는 0.5.0부터, <code>ttl</code>과 <code>try</code>/<code>catch</code>/<code>throw</code>(1.7.0), 파일 명령어(<code>file.*</code>, <code>directory.*</code>, <code>path.*</code>, 1.7.1)는 0.7.0부터 지원해요.
+            구조체(1.5.0)는 JyunoSdk 0.4.0부터(구조체 안에서 다른 구조체를 정의하는 경우만 제외), 연산자와 구조체의 연산자 함수(1.6.0)는 0.5.0부터, <code>ttl</code>과 <code>try</code>/<code>catch</code>/<code>throw</code>(1.7.0), 파일 명령어(<code>file.*</code>, <code>directory.*</code>, <code>path.*</code>, 1.7.1)는 0.7.0부터, 날짜와 시간(<code>datetime</code>, <code>timespan</code>, 1.9.0)은 0.9.0부터 지원해요.
             파일 명령어는 Node.js의 <code>fs</code>로 실행하므로, 이 사이트의 플레이그라운드에서는 C# 인터프리터에서만 켜집니다.
         </div>
     </div>
@@ -440,6 +440,7 @@
         new(true, "플레이그라운드 실험 옵션", "샌드박스 설정에서 Native JS를 켜고 끌수 있어요. 기본값은 아직 C# 인터프리터입니다."),
         new(true, "JyunoSdk 0.7.0", "Jyuno 1.7.0의 시간 제한(ttl)과 예외 처리(try/catch/tried, throw), 1.7.1의 파일·디렉토리·경로 명령어(file.*, directory.*, path.*)를 Native JS에서도 지원해요. 메모리 한도와 ttl의 시간 초과는 인터프리터처럼 catch에 잡히지 않고, 파일 명령어는 Node.js의 fs로 인터프리터와 같은 결과를 내도록 차등 테스트로 맞췄어요."),
         new(true, "JyunoSdk 0.8.0", "Jyuno 1.8.0과 .NET 11로 올렸어요. 런타임 명령어 중 runtime.exit와 runtime.memorylimit을 변환하고, interpret와 다른 파일을 불러오는 runtime.load는 변환하기 전에 줄 번호와 함께 알려줍니다."),
+        new(true, "JyunoSdk 0.9.0", "Jyuno 1.9.0의 날짜와 시간(datetime, timespan)을 Native JS에서도 지원해요. 100나노초 단위 틱을 BigInt로 계산하고, .NET의 형식 문자열(\"yyyy-MM-dd\", 'hh\\:mm')과 parse 규칙을 옮겨서 출력과 오류 메시지가 인터프리터와 같아요. 시간대는 실행하는 곳(브라우저나 Node.js)의 시간대를 따릅니다."),
         new(false, "채점을 Native JS로", "지금의 시간 제한은 WASM 인터프리터 속도에 맞춰져 있어서, 바꾸려면 시간 제한을 다시 정해야 해요."),
         new(false, "화면까지 JavaScript로 (선택)", "화면도 JS로 옮기면 .NET 다운로드(약 2 MB)가 사라집니다. 화면을 다시 만들어야 해서 선택 사항이에요."),
     };
@@ -542,7 +543,7 @@
         public string Detail { get; set; } = "";
         public string? Value { get; set; }
     }
-    readonly Lane interpLane = new() { Name = "C# 인터프리터 (WASM)", Detail = "Jyuno 1.8.0 인터프리터를 워커의 .NET 런타임에서 실행" };
+    readonly Lane interpLane = new() { Name = "C# 인터프리터 (WASM)", Detail = "Jyuno 1.9.0 인터프리터를 워커의 .NET 런타임에서 실행" };
     readonly Lane nativeLane = new() { Name = "Native JS", Native = true, Detail = "JyunoSdk.NativeJs로 변환해서 워커의 JS 엔진으로 실행" };
     bool raceRunning;
     string raceStatus = "‘경주 시작’을 누르면 실행용 워커를 준비하고 두 엔진을 차례로 실행해요.";
@@ -567,7 +568,7 @@
             lane.Value = null;
             lane.Running = false;
         }
-        interpLane.Detail = "Jyuno 1.8.0 인터프리터를 워커의 .NET 런타임에서 실행";
+        interpLane.Detail = "Jyuno 1.9.0 인터프리터를 워커의 .NET 런타임에서 실행";
         nativeLane.Detail = "JyunoSdk.NativeJs로 변환해서 워커의 JS 엔진으로 실행";
         raceRatio = null;
         raceError = null;

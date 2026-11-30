@@ -125,9 +125,10 @@
                             <Toggle @bind-Value="options.NativeJs" Label="Native JS (실험)" Note="C# 인터프리터 대신 JavaScript로 변환해서 실행" />
                         </div>
                         <div class="options-group">
-                            <div class="options-label">명령어 묶음 <code>AddJyunoCommandType</code></div>
+                            <div class="options-label">명령어 묶음 <code>JyunoCommandSetup</code></div>
                             <Toggle @bind-Value="options.Console" Label="Console" Note="console.write, readline …" />
                             <Toggle @bind-Value="options.Math" Label="Math" Note="math.sin, math.pow, math.pi …" />
+                            <Toggle @bind-Value="options.DateTime" Label="DateTime" Note="datetime, timespan, datetime.now …" />
                             <Toggle @bind-Value="options.File" Label="File" Note="브라우저 안의 가상 디스크라 안전해요 (C# 인터프리터만)" Danger="true" />
                         </div>
                         <div class="options-group">

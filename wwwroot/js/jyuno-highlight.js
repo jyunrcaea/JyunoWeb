@@ -2,7 +2,8 @@
 
 export const keywords = new Set(['if', 'else', 'end', 'while', 'repeat', 'for', 'break', 'goto', 'func', 'param', 'endfunc', 'return', 'local', 'struct', 'endstruct',
     'ttl', 'endttl', 'try', 'catch', 'tried', 'throw']);
-const constants = new Set(['null', 'true', 'false', 'math.pi', 'math.tau', 'math.nan', 'path.sep', 'path.altsep', 'path.pathsep', 'path.volsep']);
+const constants = new Set(['null', 'true', 'false', 'math.pi', 'math.tau', 'math.nan', 'path.sep', 'path.altsep', 'path.pathsep', 'path.volsep',
+    'datetime.min', 'datetime.max', 'datetime.unixepoch', 'timespan.zero', 'timespan.min', 'timespan.max']);
 // 기호: 이름을 끊는 글자 중 연산자가 아닌 것
 const prefixes = new Set([':', '[', ']', '@', '=', '(', ')']);
 // 연산자에 쓰이는 글자 (Jyuno 1.6.0부터, 이 글자들도 이름을 끊음)
@@ -33,6 +34,11 @@ export const builtins = new Set([
         'hasext', 'isrooted', 'isfullyqualified', 'endsinsep', 'trimsep', 'temp', 'tempfile', 'randomname'].map((name) => `path.${name}`),
     // Runtime (Jyuno 1.8.0부터)
     'runtime.load', 'runtime.exit', 'runtime.memorylimit', 'runtime.interpreters', 'interpret',
+    // DateTime (Jyuno 1.9.0부터)
+    'datetime', 'datetime.now', 'datetime.utcnow', 'datetime.today', 'datetime.parse', 'datetime.tryparse',
+    'datetime.fromunixtimeseconds', 'datetime.fromunixtimemilliseconds', 'datetime.isleapyear', 'datetime.daysinmonth',
+    'timespan', 'timespan.parse', 'timespan.tryparse',
+    ...['days', 'hours', 'minutes', 'seconds', 'milliseconds', 'ticks'].map((unit) => `timespan.from${unit}`),
 ]);
 
 export const hostFunctions = new Set(['random', 'time.now', 'text.at', 'text.upper']);

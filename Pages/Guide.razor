@@ -303,6 +303,25 @@
             <div class="callout">Native JS도 JyunoSdk 0.7.0(Jyuno 1.7.1)부터 ttl과 try/catch/tried/throw를 변환해요. 플레이그라운드의 샌드박스 설정에서 Native JS를 켜고 실행해 보세요. Native JS의 ttl은 줄마다가 아니라 반복과 함수 호출에서 시간을 확인합니다.</div>
         </section>
 
+        <section id="datetime">
+            <h2>날짜와 시간 datetime / timespan <span class="tag tag-green">1.9.0</span></h2>
+            <p><code>datetime</code>은 날짜와 시각, <code>timespan</code>은 시간 간격이에요. C#의 <code>DateTime</code>, <code>TimeSpan</code>과 같은 값이고, 이름은 다른 명령어처럼 모두 소문자입니다. 프로그램(C#)이 <code>DateTime</code> 명령어 묶음(기본 묶음 <code>Default</code>에 들어 있음)을 추가했을 때 쓸수 있어요.</p>
+            <CodeBlock Code="@DateTimeBasics" Runnable="true" />
+            <ul>
+                <li>값은 바뀌지 않아요. <code>adddays</code>, <code>addmonths</code>, <code>tolocal</code> 같은 함수는 원래 값을 그대로 두고 새 값을 돌려주고, <code>d.year = 2000</code>처럼 필드에 대입하면 오류입니다.</li>
+                <li>출력하거나 <code>string</code>으로 바꾸면 <code>2026-11-29 14:30:05.25</code>(datetime), <code>1.02:03:04</code>(timespan) 모양이에요. <code>tostring</code>에는 C#의 형식 문자열(<code>'yyyy-MM-dd'</code>, <code>'o'</code>, <code>'dddd'</code>, <code>'hh\\:mm'</code> 등)을 넣을수 있고, 문화권과 관계없이 영어 요일과 월 이름을 써요.</li>
+                <li>종류(<code>kind</code>)는 <code>'local'</code>, <code>'utc'</code>, <code>'unspecified'</code> 중 하나예요. <code>datetime 2026 11 29 'utc'</code>처럼 마지막 인자로 정하고, <code>tolocal</code>, <code>touniversal</code>로 바꿔요. 비교는 C#처럼 종류는 보지 않고 시각만 봅니다.</li>
+                <li>범위를 벗어난 값(<code>datetime 2026 2 30</code>, <code>datetime.max</code>에 하루 더하기)이나 잘못된 인자는 <code>catch</code>로 잡을수 있는 오류가 나요.</li>
+            </ul>
+            <h3>timespan과 연산자</h3>
+            <p>두 <code>datetime</code>을 빼면 <code>timespan</code>이 나오고, <code>datetime</code>에 <code>timespan</code>을 더하고 뺄수 있어요. <code>timespan</code>에는 숫자를 곱하고 나눌수 있습니다. (<code>timespan</code>이 왼쪽에 있어야 해요. <code>2 * t</code>는 오류)</p>
+            <CodeBlock Code="@DateTimeSpan" Runnable="true" />
+            <h3>문자열 읽기</h3>
+            <p><code>datetime.parse</code>는 <code>2026-11-29T10:00:00Z</code>, <code>11/29/2026</code>, <code>Nov 29 2026</code>처럼 여러 모양을 문화권과 관계없이 읽어요. 형식을 함께 넣으면 그 형식(C#의 <code>ParseExact</code>)으로만 읽고, <code>tryparse</code>는 읽을수 없을 때 오류 대신 <code>null</code>을 돌려줘요. <code>Z</code>나 <code>+09:00</code> 같은 시간대가 있으면 종류를 살립니다.</p>
+            <CodeBlock Code="@DateTimeParse" Runnable="true" />
+            <div class="callout">Native JS도 JyunoSdk 0.9.0(Jyuno 1.9.0)부터 datetime과 timespan을 변환해요. 서식과 문자열 읽기까지 C# 인터프리터와 같은 결과를 내고, 지역 시간은 브라우저의 시간대를 씁니다. (이 사이트의 C# 인터프리터는 다운로드를 줄이려고 시간대 정보를 받지 않아서, 지역 시간이 UTC와 같아요.) 명령어 전체 목록은 <a href="guide#commands">명령어 레퍼런스</a>에 있어요.</div>
+        </section>
+
         <section id="runtime">
             <h2>런타임 명령어 runtime.load / runtime.exit / interpret <span class="tag tag-green">1.8.0</span></h2>
             <p>다른 스크립트 파일을 불러오거나, 같은 런타임에 새 인터프리터를 만들어 따로 실행할수 있어요. 스크립트가 파일을 읽고 스레드를 만들수 있으므로, 프로그램(C#)이 <code>Runtime</code> 명령어 묶음을 켰을 때만 쓸수 있습니다. (<a href="csharp#runtime-commands">C#에서 켜기</a>)</p>
@@ -401,6 +420,29 @@
                 </tbody>
             </table>
 
+            <h3>시간 <span class="tag">DateTime</span> <span class="tag tag-green">1.9.0</span></h3>
+            <p>날짜와 시각(<code>datetime</code>), 시간 간격(<code>timespan</code>)이에요. 자세한 내용은 <a href="guide#datetime">날짜와 시간</a>을 참고하세요.</p>
+            <table class="table">
+                <thead><tr><th>명령어</th><th>설명</th></tr></thead>
+                <tbody>
+                    <tr><td><code>datetime</code> / <code>datetime (틱)</code> / <code>datetime (연) (월) (일)</code> / <code>... (시) (분) (초)</code> / <code>... (밀리초)</code></td><td>날짜와 시각. 마지막 인자로 종류(<code>'local'</code>, <code>'utc'</code>, <code>'unspecified'</code>)를 정할수 있음</td></tr>
+                    <tr><td><code>datetime.now</code>, <code>datetime.utcnow</code>, <code>datetime.today</code></td><td>지금 시각(local), 지금 UTC 시각, 오늘 자정(local)</td></tr>
+                    <tr><td><code>datetime.min</code>, <code>datetime.max</code>, <code>datetime.unixepoch</code></td><td>가장 이른 값, 가장 늦은 값, 1970-01-01 00:00:00(utc)</td></tr>
+                    <tr><td><code>datetime.parse (문자열)</code> / <code>... (형식)</code>, <code>datetime.tryparse</code></td><td>문자열 읽기 (읽을수 없으면 오류 / <code>null</code>)</td></tr>
+                    <tr><td><code>datetime.fromunixtimeseconds</code>, <code>datetime.fromunixtimemilliseconds</code></td><td>Unix 시간으로 만듦 (utc)</td></tr>
+                    <tr><td><code>datetime.isleapyear (연)</code>, <code>datetime.daysinmonth (연) (월)</code></td><td>윤년인지, 그 달의 날 수</td></tr>
+                    <tr><td><code>d.year</code>, <code>d.month</code>, <code>d.day</code>, <code>d.hour</code>, <code>d.minute</code>, <code>d.second</code>, <code>d.millisecond</code>, <code>d.ticks</code>, <code>d.kind</code>, <code>d.dayofweek</code>, <code>d.dayofyear</code></td><td>datetime의 필드 (읽기 전용, <code>dayofweek</code>는 일요일이 0)</td></tr>
+                    <tr><td><code>d.add</code>, <code>d.subtract</code>, <code>d.addyears</code>, <code>d.addmonths</code>, <code>d.adddays</code>, <code>d.addhours</code>, <code>d.addminutes</code>, <code>d.addseconds</code>, <code>d.addmilliseconds</code>, <code>d.addticks</code></td><td>더하고 뺀 새 값</td></tr>
+                    <tr><td><code>d.date</code>, <code>d.timeofday</code>, <code>d.tolocal</code>, <code>d.touniversal</code>, <code>d.specifykind (종류)</code></td><td>자정으로 바꾼 값, 자정부터 지난 시간, 로컬 / UTC로 바꾼 값, 종류만 바꾼 값</td></tr>
+                    <tr><td><code>d.tounixtimeseconds</code>, <code>d.tounixtimemilliseconds</code>, <code>d.tostring</code> / <code>d.tostring (형식)</code></td><td>Unix 시간, 문자열</td></tr>
+                    <tr><td><code>timespan</code> / <code>timespan (틱)</code> / <code>timespan (시) (분) (초)</code> / <code>timespan (일) (시) (분) (초)</code> / <code>... (밀리초)</code></td><td>시간 간격</td></tr>
+                    <tr><td><code>timespan.fromdays</code>, <code>fromhours</code>, <code>fromminutes</code>, <code>fromseconds</code>, <code>frommilliseconds</code>, <code>fromticks</code></td><td>그 단위의 양을 시간 간격으로 (실수는 가장 가까운 틱으로 반올림)</td></tr>
+                    <tr><td><code>timespan.zero</code>, <code>timespan.min</code>, <code>timespan.max</code>, <code>timespan.parse</code>, <code>timespan.tryparse</code></td><td>0, 가장 작은 값, 가장 큰 값, 문자열 읽기</td></tr>
+                    <tr><td><code>t.days</code>, <code>t.hours</code>, <code>t.minutes</code>, <code>t.seconds</code>, <code>t.milliseconds</code>, <code>t.ticks</code>, <code>t.totaldays</code>, <code>t.totalhours</code>, <code>t.totalminutes</code>, <code>t.totalseconds</code>, <code>t.totalmilliseconds</code></td><td>timespan의 필드 (각 부분, 전체를 그 단위로 나타낸 실수)</td></tr>
+                    <tr><td><code>t.add</code>, <code>t.subtract</code>, <code>t.negate</code>, <code>t.duration</code>, <code>t.multiply</code>, <code>t.divide</code>, <code>t.tostring</code></td><td>더하기, 빼기, 부호 바꾸기, 절댓값, 곱하기, 나누기, 문자열</td></tr>
+                </tbody>
+            </table>
+
             <h3>파일 <span class="tag tag-red">File · 주의</span></h3>
             <p>사용자의 파일과 디렉터리를 다룰수 있으므로 기본값에는 포함되지 않습니다. 첫 줄의 명령어 외에는 1.7.1부터 쓸수 있어요. 경로가 문자열이 아니거나 파일 작업이 실패하면(파일 없음, 권한 없음 등) <code>catch</code>로 잡을수 있는 오류가 납니다. 플레이그라운드에서는 브라우저 안의 가상 디스크에서만 동작해요.</p>
             <table class="table">
@@ -465,10 +507,53 @@
         ("struct", "구조체"),
         ("ttl", "시간 제한 ttl"),
         ("try", "예외 처리 try"),
+        ("datetime", "날짜와 시간"),
         ("runtime", "런타임 명령어"),
         ("commands", "명령어 레퍼런스"),
         ("tips", "팁"),
     };
+
+    const string DateTimeBasics = """
+        start = datetime 2026 11 29 14 30 0
+        meeting = start.addminutes 90
+        console.writeline meeting
+        console.writeline (meeting.tostring 'yyyy년 M월 d일 HH:mm')
+        console.writeline (meeting.tostring 'dddd, MMMM d')
+        console.writeline "요일 번호 {1}, 올해의 {2}번째 날" meeting.dayofweek meeting.dayofyear
+        leap = datetime 2024 2 29
+        console.writeline (leap.addyears 1)
+        """;
+
+    const string DateTimeSpan = """
+        now = datetime.now
+        christmas = datetime now.year 12 25
+        if christmas < (now.date)
+            christmas = christmas.addyears 1
+        end
+        left = christmas - datetime.today
+        console.writeline "크리스마스까지 {1}일" left.days
+
+        lap = timespan 0 1 30
+        total = lap * 3 + (timespan.fromseconds 45.5)
+        console.writeline total
+        console.writeline total.totalminutes
+        console.writeline (total.tostring 'mm\\:ss\\.f')
+        """;
+
+    const string DateTimeParse = """
+        d = datetime.parse '2026-11-29T10:00:00Z'
+        console.writeline (list d d.kind)
+        e = datetime.tryparse '29/11/2026' 'dd/MM/yyyy'
+        console.writeline (e.tostring 'D')
+        console.writeline ((datetime.tryparse 'not a date') == null)
+        t = timespan.parse '1.02:03:04.5'
+        console.writeline t.totalhours
+        try
+            x = datetime.parse '2026-02-30'
+        catch err
+            console.writeline err
+        tried
+        """;
 
     const string Values = """
         console.writeline 6145020
