@@ -549,6 +549,7 @@ textarea { font-variant-ligatures: none; }
 .tok-host { color: var(--tok-host); }
 .tok-const { color: var(--tok-const); }
 .tok-op { color: var(--tok-op); }
+.tok-ref { color: var(--tok-kw); font-weight: 600; }
 .tok-paren { color: var(--tok-paren); }
 .tok-label { color: var(--tok-label); font-style: italic; }
 .tok-comment { color: var(--tok-comment); font-style: italic; }

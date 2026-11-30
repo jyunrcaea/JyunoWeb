@@ -20,7 +20,7 @@ export const builtins = new Set([
     'console.write', 'console.writeline', 'console.readline', 'console.read', 'console.clear', 'console.title',
     'math.abs', 'math.sin', 'math.cos', 'math.tan', 'math.pow', 'math.log', 'math.log2', 'math.random', 'math.csprng',
     ...['array', 'list'].flatMap((kind) => ['sort', 'reverse', 'shuffle', 'contains', 'indexof', 'slice', 'join', 'new',
-        'copy', 'lastindexof', 'count', 'distinct', 'binary_search', 'fill', 'min', 'max', 'sum', 'range'].map((name) => `${kind}.${name}`)),
+        'copy', 'lastindexof', 'count', 'distinct', 'binary_search', 'fill', 'min', 'max', 'sum', 'range', 'map', 'filter'].map((name) => `${kind}.${name}`)),
     'list.push', 'list.pop', 'list.insert', 'list.removeat', 'list.remove', 'list.clear',
     ...['concat', 'join', 'format', 'compare', 'equals', 'isnullorempty', 'isnullorwhitespace', 'indexof', 'lastindexof', 'contains',
         'startswith', 'endswith', 'replace', 'substring', 'insert', 'remove', 'toupper', 'tolower', 'trim', 'trimstart', 'trimend',
@@ -114,7 +114,10 @@ export function tokenizeLine(line) {
             }
         }
         if (prefixes.has(c)) {
-            tokens.push({ type: c === '(' || c === ')' ? 'paren' : 'op', text: c });
+            // @이름: 호출하지 않고 함수 값을 읽음 (Jyuno 1.10.0부터)
+            const next = line[i + 1] ?? ' ';
+            const reference = c === '@' && next !== ' ' && next !== '\t' && !prefixes.has(next) && !operatorChars.has(next) && next !== '"' && next !== "'" && !isDigit(next);
+            tokens.push({ type: c === '(' || c === ')' ? 'paren' : reference ? 'ref' : 'op', text: c });
             i++;
             first = false;
             continue;

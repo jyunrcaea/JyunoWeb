@@ -156,6 +156,7 @@ public static partial class JyunoSandbox
         double => "double",
         string => "string",
         bool => "bool",
+        FunctionInterface => "func", // 함수 값 (Jyuno 1.10.0, Native JS와 같은 이름)
         _ => value.GetType().Name
     };
 
