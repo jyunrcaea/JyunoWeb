@@ -753,13 +753,95 @@ public static class Examples
         tried
         """);
 
+    public static readonly Example FunctionValues = new(
+        "funcvalue" ,
+        "함수 값과 클로저" ,
+        "함수 이름을 인자 자리에 쓰면 호출하지 않고 함수 값으로 넘어가요. (1.10.0) 식 맨 앞에서 값이 필요하면 @이름으로 씁니다. 함수 안에서 만든 함수는 만든 곳의 변수를 붙잡는 클로저예요." ,
+        """
+        func twice
+            param n
+            return n * 2
+        endfunc
+        func apply
+            param fn
+            param v
+            return fn v
+        endfunc
+        console.writeline "apply twice 21 → {1}" (apply twice 21)
+        f = @twice
+        console.writeline "f 5 → {1}, f는 {2}" (f 5) (string @f)
+
+        func make_adder
+            param n
+            func add_n
+                param x
+                return x + n
+            endfunc
+            return @add_n
+        endfunc
+        add10 = make_adder 10
+        add100 = make_adder 100
+        console.writeline "add10 1 → {1}, add100 1 → {2}" (add10 1) (add100 1)
+
+        func make_counter
+            count = 0
+            func next
+                count += 1
+                return count
+            endfunc
+            return @next
+        endfunc
+        tick = make_counter
+        repeat 3
+            console.writeline "tick → {1}" (tick)
+        end
+        """);
+
+    public static readonly Example SortMapFilter = new(
+        "mapfilter" ,
+        "정렬 기준, map, filter" ,
+        "array.sort와 list.sort에 비교 함수를 넘기면 그 기준으로 정렬해요. (1.10.0) map은 원소마다 함수를 부른 결과로, filter는 함수가 참인 원소만으로 새 배열/리스트를 만듭니다. 같은 점수는 원래 순서를 지켜요." ,
+        """
+        struct player
+            param name
+            param score
+        endstruct
+        players = list (player "Jyunni" 2424) (player "Aria" 3100) (player "Bo" 1800) (player "Cid" 3100)
+
+        func by_score
+            param a
+            param b
+            return b.score - a.score
+        endfunc
+        list.sort players by_score
+        for p players
+            console.writeline "{1,-7} {2}" p.name p.score
+        end
+
+        func name_of
+            param p
+            return p.name
+        endfunc
+        func top
+            param p
+            return p.score >= 2400
+        endfunc
+        console.writeline (list.map players name_of)
+        console.writeline "2400점 이상: {1}" (list.join (list.map (list.filter players top) name_of) ", ")
+
+        words = array "banana" "kiwi" "apple"
+        console.writeline (array.sort words string.compare)
+        console.writeline (array.map words length)
+        """);
+
     public static readonly IReadOnlyList<(string Group, Example[] Items)> Groups = new[] {
         ("기초", new[] { Hello, Arithmetic, Constants, Input }),
         ("흐름 제어", new[] { Gugudan, FizzBuzz, Goto, Stars }),
         ("함수", new[] { Functions, Math }),
+        ("함수 값 (NEW)", new[] { FunctionValues, SortMapFilter }),
         ("배열과 문자열", new[] { Arrays, Split, BubbleSort, Sieve }),
         ("시간 제한과 예외 처리", new[] { TryCatch, Ttl }),
-        ("날짜와 시간 (NEW)", new[] { DateTimes, TimeSpans }),
+        ("날짜와 시간", new[] { DateTimes, TimeSpans }),
         ("파일", new[] { Files }),
         ("연산자", new[] { Operators, StructOperators }),
         ("구조체", new[] { Structs, Geometry }),

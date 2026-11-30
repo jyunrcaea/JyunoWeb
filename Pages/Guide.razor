@@ -77,6 +77,7 @@
             <h3>괄호로 반환값을 인자로 쓰기</h3>
             <p>괄호 안은 별개의 명령줄처럼 먼저 실행되고, 그 결과가 값으로 쓰입니다. 얼마든지 중첩할수 있어요.</p>
             <CodeBlock Code="@Nested" Runnable="true" />
+            <p>괄호 없이 함수 이름을 인자로 쓰면 호출하지 않고 함수 자체(<a href="guide#funcvalue">함수 값</a>)를 넘겨요. <span class="tag tag-green">1.10.0</span> 호출한 결과를 넘기려면 <code>add (seven) 1</code>처럼 괄호로 감싸세요.</p>
             <h3>형식 문자열</h3>
             <p><code>console.write</code>와 <code>console.writeline</code>은 C#의 <code>Console.Write(format, args)</code>를 그대로 씁니다. 형식 문자열 자신이 <code>{0}</code>이므로, 첫번째 인자는 <code>{1}</code>부터 시작해요.</p>
             <p>함수도 변수처럼 취급되기 때문에, <code>console.write =</code> 처럼 함수를 삭제할수도 있습니다. 호스트가 제공한 함수를 지우면 그 스크립트에서만 사라져요.</p>
@@ -170,6 +171,8 @@
                 <thead><tr><th>함수</th><th>설명</th></tr></thead>
                 <tbody>
                     <tr><td><code>array.sort (배열)</code> / <code>array.sort (배열) true</code></td><td>오름차순 / 내림차순 정렬 (같은 값의 순서는 유지)</td></tr>
+                    <tr><td><code>array.sort (배열) (비교 함수)</code></td><td>함수로 비교해서 정렬. 세번째 인자가 참이면 내림차순 (<a href="guide#funcvalue">함수 값</a>) <span class="tag tag-green">1.10.0</span></td></tr>
+                    <tr><td><code>array.map (배열) (함수)</code>, <code>array.filter (배열) (함수)</code></td><td>원소마다 함수를 부른 결과의 새 배열, 함수가 참인 원소만의 새 배열 <span class="tag tag-green">1.10.0</span></td></tr>
                     <tr><td><code>array.reverse</code>, <code>array.shuffle</code></td><td>순서 뒤집기, 무작위로 섞기</td></tr>
                     <tr><td><code>array.contains (배열) (값)</code></td><td>같은 값이 있으면 true</td></tr>
                     <tr><td><code>array.indexof</code> / <code>array.lastindexof (배열) (값)</code></td><td>처음 / 마지막으로 같은 값의 인덱스 (없으면 -1)</td></tr>
@@ -267,6 +270,30 @@
                 <li><code>==</code>를 다시 정의했다면 <code>a == null</code>도 그 함수를 불러요. <code>null</code>인지 확인하려면 <code>null == a</code>처럼 왼쪽에 <code>null</code>을 쓰세요.</li>
             </ul>
             <div class="callout">Native JS는 JyunoSdk 0.4.0(Jyuno 1.5.1)부터 구조체를, 0.5.0(Jyuno 1.6.1)부터 연산자와 구조체의 연산자 함수를 지원해요. 단, 구조체 안에서 다른 구조체를 정의할수는 없습니다. 플레이그라운드의 샌드박스 설정에서 Jyuno 1.5.2의 실험적 최적화(<code>EscapeAnalysis</code>, <code>Inlining</code>)를 켜면 구조체 복사와 한 줄짜리 함수 호출이 빨라져요. 결과는 같습니다.</div>
+        </section>
+
+        <section id="funcvalue">
+            <h2>함수 값 @@이름 <span class="tag tag-green">1.10.0</span></h2>
+            <p>F#처럼 함수 이름은 <b>식 맨 앞</b>(줄 맨 앞, <code>=</code> 뒤, 키워드 뒤, 괄호 안의 맨 앞, 연산자의 피연산자)에 올 때만 호출되고, 함수 호출의 <b>인자 자리</b>에 오면 호출하지 않은 <b>함수 값</b>으로 넘어가요. 그래서 함수를 받는 함수를 만들수 있습니다. (1.9.x까지는 인자 자리의 함수 이름이 오류였으므로, 원래 동작하던 코드의 결과는 그대로예요)</p>
+            <CodeBlock Code="@FuncValue" Runnable="true" />
+            <ul>
+                <li>함수를 부른 결과를 인자로 넘기려면 지금까지처럼 괄호로 감싸세요. <code>apply twice (twice 3)</code>은 <code>twice 3</code>의 결과 6을 넘겨요.</li>
+                <li>내장 함수(<code>string</code>, <code>length</code>, <code>string.compare</code> 등)와 프로그램(C#)이 추가한 함수도 그대로 넘길수 있어요.</li>
+                <li>함수 값을 출력하거나 <code>string</code>으로 바꾸면 <code>func twice</code>, 구조체는 <code>struct person</code>이에요. <code>==</code>는 같은 함수인지 비교합니다.</li>
+            </ul>
+            <h3>식 맨 앞에서는 @@이름</h3>
+            <p>식 맨 앞의 함수 이름은 인자가 없어도 호출돼요. (<code>l = list</code>, <code>x = console.readline</code>) 함수 자체가 필요하면 <code>@@이름</code>으로 쓰세요. 함수 값을 담은 변수나 파라미터도 식 맨 앞에서는 함수처럼 (인자가 없어도) 호출되므로, 다른 변수에 옮길때는 <code>g = @@f</code>처럼 씁니다.</p>
+            <CodeBlock Code="@FuncValueAt" Runnable="true" />
+            <h3>클로저</h3>
+            <p>스크립트의 함수는 만든 곳의 변수를 붙잡고 있어요. 함수 안에서 만든 함수를 돌려주면, 바깥 함수가 끝난 뒤에도 그 변수를 읽고 바꿀수 있습니다. 호출할 때마다 따로 붙잡으므로 <code>a</code>와 <code>b</code>의 <code>count</code>는 서로 달라요.</p>
+            <CodeBlock Code="@FuncValueClosure" Runnable="true" />
+            <h3>정렬 기준, map, filter</h3>
+            <p><code>array.sort</code>/<code>list.sort</code>의 두번째 인자로 함수를 넘기면 그 함수로 비교해요. 비교 함수는 두 값을 받아서 앞이면 음수(같으면 0, 뒤면 양수)를 돌려주거나(<code>a - b</code>, <code>string.compare</code>), 앞이면 <code>true</code>를 돌려주면(<code>a &lt; b</code>) 됩니다. 세번째 인자가 참이면 내림차순이에요. <code>map</code>은 원소마다 함수를 부른 결과로, <code>filter</code>는 함수가 참을 돌려준 원소만으로 새 배열/리스트를 만들어요.</p>
+            <CodeBlock Code="@FuncValueCollections" Runnable="true" />
+            <h3>구조체 함수 값</h3>
+            <p><code>@@c.inc</code>처럼 꺼낸 구조체 함수는 그 구조체 값 <code>c</code>에 묶여 있어서, 나중에 불러도 <code>c</code>의 필드를 바꿔요. 구조체 값을 복사하면 그 값에 묶인 함수 값(필드에 담은 <code>@@inc</code> 등)은 복사본에 다시 묶입니다.</p>
+            <CodeBlock Code="@FuncValueStruct" Runnable="true" />
+            <div class="callout">Native JS도 JyunoSdk 0.10.0(Jyuno 1.10.1)부터 함수 값을 변환해요. 클로저, 구조체 함수 값, 정렬 기준까지 C# 인터프리터와 같은 결과를 냅니다. C# 프로그램에서 함수 값을 받는 방법은 <a href="csharp#function-values">C#에서 쓰기</a>에 있어요.</div>
         </section>
 
         <section id="ttl">
@@ -387,7 +414,7 @@
                     <tr><td><code>equal (값) (값) ...</code></td><td>모든 인자가 같으면 true</td></tr>
                     <tr><td><code>less (값) (값) ...</code> / <code>greater (값) (값) ...</code></td><td>앞의 값이 뒤의 값보다 작으면 / 크면 true. 셋 이상이면 오름차순 / 내림차순인지 검사</td></tr>
                     <tr><td><code>and (값) ...</code> / <code>or (값) ...</code> / <code>not (값)</code></td><td>모두 정수면 비트 AND / OR / NOT, 아니면 논리 AND / OR / NOT</td></tr>
-                    <tr><td><code>array.*</code>, <code>list.*</code></td><td><a href="guide#collections">컬렉션 함수</a> (sort, reverse, shuffle, push, binary_search 등)</td></tr>
+                    <tr><td><code>array.*</code>, <code>list.*</code></td><td><a href="guide#collections">컬렉션 함수</a> (sort, reverse, shuffle, push, binary_search, map, filter 등)</td></tr>
                     <tr><td><code>string.*</code></td><td><a href="guide#strings">문자열 함수</a> (concat, join, format, indexof, replace, trim 등)</td></tr>
                     <tr><td><code>null</code>, <code>true</code>, <code>false</code></td><td>상수</td></tr>
                 </tbody>
@@ -505,6 +532,7 @@
         ("goto", "goto와 레이블"),
         ("func", "함수 만들기"),
         ("struct", "구조체"),
+        ("funcvalue", "함수 값"),
         ("ttl", "시간 제한 ttl"),
         ("try", "예외 처리 try"),
         ("datetime", "날짜와 시간"),
@@ -685,6 +713,91 @@
             sum = add sum (int n)
         end
         console.writeline "{1}개의 합: {2}" (length nums) sum
+        """;
+
+    const string FuncValue = """
+        func twice
+            param n
+            return n * 2
+        endfunc
+        func apply
+            param fn
+            param v
+            return fn v
+        endfunc
+        console.writeline (apply twice 21)
+        console.writeline (apply twice (twice 3))
+        nums = array 1 2 3
+        console.writeline (array.map nums twice)
+        console.writeline (array.map nums string)
+        """;
+
+    const string FuncValueAt = """
+        func hello
+            console.writeline "안녕!"
+        endfunc
+        f = @hello
+        f
+        handlers = list hello hello
+        for h handlers
+            h
+        end
+        console.writeline (string @f)
+        console.writeline (@f == @hello)
+        """;
+
+    const string FuncValueClosure = """
+        func make_counter
+            count = 0
+            func next
+                count += 1
+                return count
+            endfunc
+            return @next
+        endfunc
+        a = make_counter
+        b = make_counter
+        a
+        a
+        console.writeline "a: {1}, b: {2}" (a) (b)
+        """;
+
+    const string FuncValueCollections = """
+        words = list "banana" "kiwi" "apple" "fig"
+        func by_length
+            param a
+            param b
+            return (length a) - (length b)
+        endfunc
+        list.sort words by_length
+        console.writeline words
+        list.sort words string.compare
+        console.writeline words
+        func long
+            param s
+            return (length s) > 3
+        endfunc
+        console.writeline (list.filter words long)
+        console.writeline (list.map words string.toupper)
+        """;
+
+    const string FuncValueStruct = """
+        struct counter
+            n = 0
+            func inc
+                n += 1
+                return n
+            endfunc
+        endstruct
+        c = counter
+        inc = @c.inc
+        inc
+        inc
+        d = c
+        d.inc
+        inc
+        inc
+        console.writeline "c.n = {1}, d.n = {2}" c.n d.n
         """;
 
     const string CollectionFunctions = """
