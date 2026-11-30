@@ -79,12 +79,14 @@ public static partial class JyunoSandbox
 
     static Runtime CreateRuntime(SandboxOptions options , IConsoleSink output , StringReader input , Action exhausted , bool file = true)
     {
-        var flags = Runtime.AddJyunoCommandType.Essential;
+        // Jyuno 1.9.0부터 new Runtime()에는 필수 명령어만 있고, 나머지는 명령어 묶음(JyunoCommandSetup)으로 추가
+        Runtime runtime = new();
         if (options.Math)
-            flags |= Runtime.AddJyunoCommandType.Math;
+            runtime.AddCommands(JyunoCommandSetup.Math);
+        if (options.DateTime)
+            runtime.AddCommands(JyunoCommandSetup.DateTime);
         if (options.File && file)
-            flags |= Runtime.AddJyunoCommandType.File;
-        Runtime runtime = new(flags);
+            runtime.AddCommands(JyunoCommandSetup.File);
 
         // 콘솔 명령어는 브라우저용으로 직접 구현 (System.Console 대신 화면의 터미널에 출력)
         if (options.Console)
@@ -228,6 +230,8 @@ public sealed class SandboxOptions
 {
     public bool Console { get; set; } = true;
     public bool Math { get; set; } = true;
+    /// <summary>시간 명령어 (Jyuno 1.9.0부터): datetime, timespan</summary>
+    public bool DateTime { get; set; } = true;
     public bool File { get; set; }
     public bool Host { get; set; } = true;
     public bool EnableRemoveVariable { get; set; } = true;

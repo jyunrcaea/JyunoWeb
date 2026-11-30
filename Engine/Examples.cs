@@ -201,7 +201,7 @@ public static class Examples
         dir = path.combine (path.temp) "jyuno-notes"
         directory.create dir
         note = path.combine dir "todo.txt"
-        file.writelines note (list "Jyuno 1.8.0 써보기" "파일 명령어 익히기")
+        file.writelines note (list "Jyuno 1.9.0 써보기" "파일 명령어 익히기")
         file.appendlines note "가이드 읽기"
         for line (file.readlines note)
             console.writeline "- {1}" line
@@ -702,13 +702,65 @@ public static class Examples
         console.writeline "a가 있나요? {1}" (array.contains vs (vec 1 2))
         """);
 
+    public static readonly Example DateTimes = new(
+        "datetime" ,
+        "날짜와 시각 (datetime)" ,
+        "datetime으로 날짜와 시각을 만들고 계산합니다. (1.9.0) 값은 바뀌지 않고 adddays, addyears 같은 함수가 새 값을 돌려줘요. 두 datetime을 빼면 timespan이 나옵니다. 이 사이트의 C# 인터프리터는 시간대 정보를 받지 않아서 datetime.now가 UTC예요. (Native JS는 브라우저의 시간대)" ,
+        """
+        now = datetime.now
+        console.writeline "지금: {1}" (now.tostring 'yyyy-MM-dd HH:mm:ss')
+        console.writeline "오늘은 {1}" (now.tostring 'dddd')
+        christmas = datetime now.year 12 25
+        if christmas < (now.date)
+            christmas = christmas.addyears 1
+        end
+        left = christmas - datetime.today
+        console.writeline "크리스마스까지 {1}일" left.days
+        birthday = datetime 2000 2 29
+        for age (array 1 4 24)
+            day = birthday.addyears age
+            console.writeline "{1}살 생일: {2}" age (day.tostring 'yyyy-MM-dd ddd')
+        end
+        console.writeline "2028년은 윤년? {1}" (datetime.isleapyear 2028)
+        """);
+
+    public static readonly Example TimeSpans = new(
+        "timespan" ,
+        "시간 간격과 문자열 읽기" ,
+        "timespan은 시간 간격입니다. (1.9.0) 숫자를 곱하고 나눌수 있고, tostring에 C#의 형식 문자열을 넣을수 있어요. datetime.parse는 문자열을 날짜로 읽습니다." ,
+        """
+        lap = timespan 0 1 30
+        total = lap * 3 + (timespan.fromseconds 45.5)
+        console.writeline "합계: {1}" total
+        console.writeline "분으로: {1}" total.totalminutes
+        console.writeline "형식: {1}" (total.tostring 'mm\\:ss\\.f')
+        start = datetime 2026 11 29 9 0 0
+        gap = timespan.fromminutes 45
+        repeat 4
+            finish = start + gap
+            console.writeline "회의 {1} ~ {2}" (start.tostring 'HH:mm') (finish.tostring 'HH:mm')
+            start = finish + (timespan 0 10 0)
+        end
+        d = datetime.parse '2026-11-29T10:00:00Z'
+        console.writeline "{1} ({2})" d d.kind
+        e = datetime.tryparse '29/11/2026' 'dd/MM/yyyy'
+        console.writeline "형식으로 읽기: {1}" (e.tostring 'D')
+        console.writeline "읽을수 없으면 null: {1}" ((datetime.tryparse 'not a date') == null)
+        try
+            x = datetime.parse '2026-02-30'
+        catch err
+            console.writeline err
+        tried
+        """);
+
     public static readonly IReadOnlyList<(string Group, Example[] Items)> Groups = new[] {
         ("기초", new[] { Hello, Arithmetic, Constants, Input }),
         ("흐름 제어", new[] { Gugudan, FizzBuzz, Goto, Stars }),
         ("함수", new[] { Functions, Math }),
         ("배열과 문자열", new[] { Arrays, Split, BubbleSort, Sieve }),
         ("시간 제한과 예외 처리", new[] { TryCatch, Ttl }),
-        ("파일 (NEW)", new[] { Files }),
+        ("날짜와 시간 (NEW)", new[] { DateTimes, TimeSpans }),
+        ("파일", new[] { Files }),
         ("연산자", new[] { Operators, StructOperators }),
         ("구조체", new[] { Structs, Geometry }),
         ("컬렉션과 문자열 함수", new[] { CollectionFunctions, StringFunctions }),

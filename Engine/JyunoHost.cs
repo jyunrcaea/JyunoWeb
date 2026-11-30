@@ -114,7 +114,8 @@ internal static class JyunoHost
     {
         var output = new CaptureOutput();
         var input = new StringReader(test.Input);
-        Runtime runtime = new(Runtime.AddJyunoCommandType.Math);
+        Runtime runtime = new();
+        runtime.AddCommands(JyunoCommandSetup.Math);
         AddConsole(runtime , output , input , () => { });
         AddHostFunctions(runtime);
         using Interpreter interpreter = runtime.Create(lines);
