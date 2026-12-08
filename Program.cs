@@ -8,5 +8,6 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddSingleton<PlaygroundState>();
+builder.Services.AddSingleton<NextPlaygroundState>();
 
 await builder.Build().RunAsync();

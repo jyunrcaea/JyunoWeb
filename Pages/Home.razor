@@ -133,6 +133,23 @@
     </div>
 </section>
 
+<section class="section" style="padding-top: 0">
+    <div class="container">
+        <div class="home-nativejs home-next">
+            <div>
+                <span class="eyebrow">준비 중 · Jyuno 2.0 프리뷰</span>
+                <h2>타입이 있는 Jyuno 2.0을 미리 써 보세요</h2>
+                <p>중괄호 블록, 실행 전에 끝나는 타입 검사, 클래스와 인터페이스, .NET 이름의 표준 API. 같은 스크립트를 Interpret, JIT, C# 코드, JavaScript로 똑같이 실행해요. 1.x와는 호환되지 않는 프리뷰예요.</p>
+                <div class="hero-actions" style="margin: 18px 0 0">
+                    <a class="btn btn-primary" href="next">2.0 프리뷰 알아보기 →</a>
+                    <a class="btn btn-ghost" href="next/playground">2.0 플레이그라운드</a>
+                </div>
+            </div>
+            <CodeBlock Code="@NextTeaser" Lang="jyuno2" Title="Jyuno 2.0 · main.uno" Copyable="false" />
+        </div>
+    </div>
+</section>
+
 <section class="section section-alt">
     <div class="container">
         <div class="section-head">
@@ -243,6 +260,21 @@
 </section>
 
 @code {
+    // 첫 화면의 2.0 프리뷰 소개에 보이는 코드 (2.0 플레이그라운드의 예제와 같은 문법)
+    const string NextTeaser = """
+        using Jyuno
+
+        class Pet { name, int age =>
+            string Name = name
+            int Age = age
+            string Hello { return Name + " (" + Age + ")" }
+        }
+
+        List<Pet> pets = [Pet "Mimi" 3, Pet "Bo" 5]
+        old = pets.Where { p => p.Age > 4 }
+        Console.WriteLine (Json.Stringify old)
+        """;
+
     record HeroTab(string Id, string Label, string Hint);
 
     readonly HeroTab[] heroTabs = {

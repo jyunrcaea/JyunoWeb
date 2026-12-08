@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    Jyuno 2.0 프리뷰 엔진: 2.0 플레이그라운드의 웹 워커가 띄우는 .NET 런타임입니다.
+    사이트(JyunoWeb)는 1.x 패키지를 쓰고, 한 프로젝트에 같은 패키지의 두 버전을 넣을수 없으므로 따로 빌드합니다.
+    게시하면 _framework 폴더가 ../wwwroot/next-engine/_framework 로 복사됩니다. (그 다음 사이트를 빌드하거나 게시)
+      dotnet publish Next/JyunoNext.csproj -c Release
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- [JSExport]/[JSImport] -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmEnableTimeZoneSupport>false</WasmEnableTimeZoneSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jyuno" Version="2.0.0-preview.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 라이브러리 함수를 리플렉션으로 찾으므로 Jyuno 어셈블리는 줄이지 않음 -->
+    <TrimmerRootAssembly Include="Jyuno" />
+  </ItemGroup>
+
+  <!-- 게시한 _framework를 사이트의 wwwroot/next-engine/_framework로 복사 (지문이 바뀌므로 이전 파일은 지움) -->
+  <Target Name="CopyToSite" AfterTargets="Publish">
+    <PropertyGroup>
+      <NextSiteDir>$(MSBuildProjectDirectory)/../wwwroot/next-engine/_framework/</NextSiteDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <NextFramework Include="$(PublishDir)wwwroot/_framework/**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(NextSiteDir)" />
+    <Copy SourceFiles="@(NextFramework)" DestinationFiles="@(NextFramework->'$(NextSiteDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Jyuno 2.0 엔진 → $(NextSiteDir)" />
+  </Target>
+
+</Project>

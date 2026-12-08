@@ -14,7 +14,8 @@
                 <NavLink href="guide" @onclick="CloseMenu">문법 가이드</NavLink>
                 <NavLink href="csharp" @onclick="CloseMenu">C#에서 쓰기</NavLink>
                 <NavLink href="problems" @onclick="CloseMenu">문제 풀기</NavLink>
-                <NavLink href="native-js" @onclick="CloseMenu">Native JS<span class="nav-new">NEW</span></NavLink>
+                <NavLink href="native-js" @onclick="CloseMenu">Native JS</NavLink>
+                <NavLink href="next" @onclick="CloseMenu">2.0 프리뷰<span class="nav-new">NEW</span></NavLink>
                 <NavLink href="playground" class="nav-cta" @onclick="CloseMenu">
                     <span class="dot"></span> 플레이그라운드
                 </NavLink>
@@ -48,6 +49,7 @@
                     <a href="https://github.com/jyunrcaea/Jyuno" target="_blank" rel="noopener">GitHub</a>
                     <a href="https://www.nuget.org/packages/Jyuno" target="_blank" rel="noopener">NuGet</a>
                     <a href="native-js">Native JS</a>
+                    <a href="next">Jyuno 2.0 프리뷰</a>
                     <a href="https://github.com/jyunrcaea/JyunoSdk" target="_blank" rel="noopener">JyunoSdk</a>
                     <a href="https://github.com/jyunrcaea/JyunoWeb" target="_blank" rel="noopener">이 사이트 소스</a>
                 </div>
@@ -60,7 +62,7 @@
 @code {
     bool menuOpen;
 
-    bool IsPlayground => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/') == "playground";
+    bool IsPlayground => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/') is "playground" or "next/playground";
 
     void CloseMenu() => menuOpen = false;
 

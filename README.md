@@ -11,6 +11,10 @@
 - **플레이그라운드** (`/playground`) : 브라우저 안에서 진짜 Jyuno 인터프리터를 실행
 - **Native JS** (`/native-js`) : Jyuno를 JavaScript로 변환하는 Native JS 소개와 연구 결과(성능, 호환성 검증, 제약), 브라우저에서 두 엔진을 직접 비교하는 데모
 - **문제 풀기** (`/problems`) : Jyuno로 푸는 온라인 저지. 53문제, 제출하면 브라우저 안에서 채점
+- **Jyuno 2.0 프리뷰** (`/next`) : 준비 중인 2.0(`next` 분기)의 소개. 1.x와의 차이, 새 문법, 실행 방식 네 가지와 브라우저 안의 속도 비교, 2.0 C# API, 로드맵
+- **2.0 플레이그라운드** (`/next/playground`) : 브라우저 안에서 Jyuno 2.0.0-preview.4를 Interpret, JIT, Native JS로 실행. 예제 16개, 변환된 JavaScript 보기
+
+다른 페이지는 모두 1.x(1.10.1) 기준입니다.
 
 ## 문제 추가하기
 문제는 [`Engine/Problems.cs`](Engine/Problems.cs)에 있습니다. 지문과 예제 입력, 숨겨진 테스트 입력을 만드는 함수(`Tests`),
@@ -38,12 +42,24 @@ Blazor WebAssembly 앱이 NuGet의 `Jyuno`, `JyunoSdk.NativeJs` 패키지를 그
 - Jyuno 1.8.0의 런타임 명령어(`Runtime` 묶음: `runtime.load`, `interpret` 등)는 켜지 않습니다. `interpret`가 새 스레드를 만드는데, 브라우저의 .NET은 스레드를 만들수 없기 때문입니다.
 - 공유 버튼은 코드를 압축해서 주소(`#code=...`)에 담습니다. 작성 중인 코드는 브라우저에 자동 저장됩니다.
 
+## 2.0 플레이그라운드는 어떻게 동작하나요?
+한 프로젝트에 같은 NuGet 패키지의 두 버전(1.x와 2.0)을 넣을수 없으므로, 2.0 엔진은 따로 빌드한 .NET 런타임입니다.
+
+- [`Next/JyunoNext.csproj`](Next/JyunoNext.csproj)는 `Jyuno` 2.0.0-preview.4를 참조하는 WebAssembly 프로젝트입니다. 게시하면 `_framework` 폴더가 `wwwroot/next-engine/_framework`로 복사되고(저장소에는 넣지 않음), 사이트를 게시할 때 함께 들어갑니다.
+- 2.0 플레이그라운드의 웹 워커([`wwwroot/js/jyuno-next-worker.js`](wwwroot/js/jyuno-next-worker.js))가 이 런타임을 띄우고, [`Next/NextSandbox.cs`](Next/NextSandbox.cs)의 `[JSExport]` 함수로 컴파일하고 실행합니다. 1.x 플레이그라운드와 같은 편집기, 터미널, 중지, 공유를 씁니다. ([`wwwroot/js/next-playground.js`](wwwroot/js/next-playground.js))
+- 실행 방식은 `Interpret`, `JIT`(브라우저의 .NET도 Expression 트리를 컴파일함), `Native JS`(`runtime.GenerateJavaScript`로 바꾼 코드를 워커의 JS 엔진이 실행)입니다. AOT(C# 코드로 바꾸기)는 브라우저에서 실행할 방법이 없어서 없습니다.
+- 라이브러리는 Console(항상), Math, Random, Time을 켜고 끌수 있습니다. 스레드(`JyunoLibrary.Thread`)는 브라우저의 .NET이 스레드를 만들수 없어서, `import`는 파일이 없어서 넣지 않습니다.
+- 호스트 함수 예시는 `Game.Spawn`, `Game.Distance`(pure), `Game.MaxLevel`(상수)이고, Native JS에서는 워커가 같은 함수를 JS로 넘깁니다.
+- 문자열 길이와 컬렉션 원소 수의 상한은 기본값(2^26) 대신 2^23입니다. 2.0에는 아직 메모리 한도가 없어서, `s = s + s` 같은 코드는 브라우저의 메모리가 모자랄 때 오류로 멈춥니다.
+- 2.0.0-preview.4의 `new Runtime()`은 `Console.In`을 읽는데, 브라우저의 .NET에서는 `Console.In`이 `PlatformNotSupportedException`을 던집니다. 그래서 엔진은 시작할 때 `Console.SetIn(TextReader.Null)`을 먼저 부릅니다.
+
 ## 로컬에서 실행
-.NET 11 SDK가 필요합니다.
+.NET 11 SDK가 필요합니다. 2.0 플레이그라운드를 쓰려면 2.0 엔진을 먼저 한번 게시하세요. (2.0 엔진의 버전이나 `Next` 폴더를 바꿨을 때도 다시)
 ```
+dotnet publish Next/JyunoNext.csproj -c Release
 dotnet watch
 ```
 
 ## 배포
-`main` 브랜치에 푸시하면 GitHub Actions([`deploy.yml`](.github/workflows/deploy.yml))가 게시 후 GitHub Pages에 배포합니다.
+`main` 브랜치에 푸시하면 GitHub Actions([`deploy.yml`](.github/workflows/deploy.yml))가 2.0 엔진과 사이트를 게시한 뒤 GitHub Pages에 배포합니다.
 저장소 Settings → Pages 의 Source가 **GitHub Actions** 여야 합니다.

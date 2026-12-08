@@ -1,5 +1,6 @@
 @inject IJSRuntime JS
 @inject PlaygroundState Playground
+@inject NextPlaygroundState NextPlayground
 @inject NavigationManager Navigation
 
 <div class="codeblock @Class">
@@ -40,6 +41,7 @@
         "csharp" => "C#",
         "shell" => "터미널",
         "js" => "JavaScript",
+        "jyuno2" => "Jyuno 2.0",
         _ => "Jyuno"
     };
 
@@ -63,6 +65,13 @@
 
     void Run()
     {
+        // Lang이 jyuno2인 코드는 2.0 프리뷰 플레이그라운드에서 실행
+        if (Lang == "jyuno2")
+        {
+            NextPlayground.Open(Code, Stdin, Title);
+            Navigation.NavigateTo("next/playground");
+            return;
+        }
         Playground.Open(Code, Stdin, Title);
         Navigation.NavigateTo("playground");
     }
