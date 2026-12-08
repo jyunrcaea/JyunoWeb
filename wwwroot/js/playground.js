@@ -18,8 +18,16 @@ export function resolveDotnetUrl() {
 /* ───────────────────────── 편집기 ───────────────────────── */
 
 export class Editor {
-    constructor(host, onRunShortcut, onChange) {
+    /**
+     * options (2.0 플레이그라운드가 씀, 없으면 1.x 규칙):
+     *   highlightLines(code) → 줄마다의 HTML, opensBlock(줄) → 다음 줄을 들여쓸지, lineBase(줄 번호의 시작), braces('}'를 치면 내어쓰기)
+     */
+    constructor(host, onRunShortcut, onChange, options = {}) {
         this.onChange = onChange;
+        this.highlightLines = options.highlightLines ?? ((code) => code.split('\n').map(highlightLine));
+        this.opensBlock = options.opensBlock ?? ((line) => BLOCK_OPENERS.test(line));
+        this.lineBase = options.lineBase ?? 0;
+        this.braces = options.braces ?? false;
         host.classList.add('editor');
         host.innerHTML = `
             <div class="editor-gutter" aria-hidden="true"><div class="editor-gutter-inner"></div></div>
@@ -31,10 +39,10 @@ export class Editor {
         this.code = host.querySelector('.editor-highlight code');
         this.pre = host.querySelector('.editor-highlight');
         this.input = host.querySelector('.editor-input');
-        this.errorLine = -1;
+        this.errorLines = new Set();
 
         this.input.addEventListener('input', () => {
-            this.errorLine = -1;
+            this.errorLines.clear();
             this.render();
             this.onChange?.();
         });
@@ -56,8 +64,21 @@ export class Editor {
                 const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
                 const current = value.slice(lineStart, selectionStart);
                 let indentation = current.match(/^\s*/)[0];
-                if (BLOCK_OPENERS.test(current)) indentation += '    ';
+                if (this.opensBlock(current)) indentation += '    ';
                 this.insert('\n' + indentation);
+                return;
+            }
+            // 중괄호 문법(2.0): 빈 줄에서 '}'를 치면 한 단계 내어씀
+            if (this.braces && e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                const { value, selectionStart, selectionEnd } = this.input;
+                const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
+                const before = value.slice(lineStart, selectionStart);
+                if (selectionStart === selectionEnd && /^ +$/.test(before)) {
+                    e.preventDefault();
+                    const keep = before.length - Math.min(4, before.length);
+                    this.input.setSelectionRange(lineStart + keep, selectionStart);
+                    this.insert('}');
+                }
             }
         });
     }
@@ -90,14 +111,21 @@ export class Editor {
 
     set value(text) {
         this.input.value = text;
-        this.errorLine = -1;
+        this.errorLines.clear();
         this.render();
         this.input.scrollTop = 0;
         this.syncScroll();
     }
 
+    /** 오류 줄 표시 (0부터 센 줄 위치, 없으면 -1) */
     setErrorLine(line) {
-        this.errorLine = line;
+        this.setErrorLines(line >= 0 ? [line] : []);
+    }
+
+    /** 여러 줄에 오류 표시 (컴파일 오류). 첫 줄이 보이도록 스크롤 */
+    setErrorLines(lines) {
+        this.errorLines = new Set(lines.filter((l) => l >= 0));
+        const line = lines.length ? Math.min(...lines) : -1;
         this.render();
         if (line >= 0) {
             const lineHeight = parseFloat(getComputedStyle(this.input).lineHeight) || 22;
@@ -108,13 +136,13 @@ export class Editor {
     }
 
     render() {
-        const lines = this.input.value.split('\n');
+        const lines = this.highlightLines(this.input.value);
         let html = '';
         let gutter = '';
         for (let i = 0; i < lines.length; i++) {
-            const cls = i === this.errorLine ? ' class="line-error"' : '';
-            html += `<span${cls}>${highlightLine(lines[i]) || ' '}</span>\n`;
-            gutter += `<div${cls}>${i}</div>`;
+            const cls = this.errorLines.has(i) ? ' class="line-error"' : '';
+            html += `<span${cls}>${lines[i] || ' '}</span>\n`;
+            gutter += `<div${cls}>${i + this.lineBase}</div>`;
         }
         this.code.innerHTML = html;
         this.gutter.innerHTML = gutter;
@@ -130,7 +158,7 @@ export class Editor {
 
 /* ───────────────────────── 터미널 ───────────────────────── */
 
-class Terminal {
+export class Terminal {
     constructor(host) {
         this.host = host;
         this.last = null;
@@ -173,31 +201,40 @@ class Terminal {
 
 /* ───────────────────────── 플레이그라운드 ───────────────────────── */
 
-class Playground {
-    constructor(root, dotnet, initialCode) {
+/**
+ * config (2.0 플레이그라운드가 씀, 없으면 1.x):
+ *   workerUrl, dotnetUrl, storageKey, lineBase(결과의 줄 번호가 몇부터인지), editor(Editor의 options)
+ */
+export class Playground {
+    constructor(root, dotnet, initialCode, config = {}) {
         this.dotnet = dotnet;
+        this.config = config;
+        this.storageKey = config.storageKey ?? STORAGE_KEY;
+        this.lineBase = config.lineBase ?? 0;
         this.terminal = new Terminal(root.querySelector('[data-terminal]'));
         this.elapsed = root.querySelector('[data-elapsed]');
         this.editor = new Editor(root.querySelector('[data-editor]'),
             () => this.dotnet.invokeMethodAsync('RunShortcut'),
-            () => this.save());
+            () => this.save(),
+            config.editor);
         this.editor.value = initialCode;
         this.runId = 0;
+        this.requests = new Map();
         this.running = false;
-        this.dotnetUrl = resolveDotnetUrl();
+        this.dotnetUrl = config.dotnetUrl ?? resolveDotnetUrl();
         this.startWorker();
     }
 
     save() {
         clearTimeout(this.saveTimer);
         this.saveTimer = setTimeout(() => {
-            try { localStorage.setItem(STORAGE_KEY, this.editor.value); } catch { /* 무시 */ }
+            try { localStorage.setItem(this.storageKey, this.editor.value); } catch { /* 무시 */ }
         }, 300);
     }
 
     startWorker() {
         this.ready = false;
-        const worker = new Worker(new URL('jyuno-worker.js', import.meta.url), { type: 'module' });
+        const worker = new Worker(this.config.workerUrl ?? new URL('jyuno-worker.js', import.meta.url), { type: 'module' });
         this.worker = worker;
         const bootStarted = performance.now();
         worker.addEventListener('message', (e) => {
@@ -215,7 +252,11 @@ class Playground {
                     this.output(data.kind, data.text);
                     break;
                 case 'done':
-                    if (data.id === this.runId) this.finish(data.result);
+                    if (this.requests.has(data.id)) {
+                        this.requests.get(data.id)(data.result);
+                        this.requests.delete(data.id);
+                    }
+                    else if (data.id === this.runId) this.finish(data.result);
                     break;
             }
         });
@@ -262,8 +303,18 @@ class Playground {
 
     finish(result) {
         this.running = false;
-        if (result.line >= 0 && result.status !== 'ok') this.editor.setErrorLine(result.line);
+        if (result.errors?.length) this.editor.setErrorLines(result.errors.map((e) => e.line - this.lineBase));
+        else if (result.line >= 0 && result.status !== 'ok') this.editor.setErrorLine(result.line - this.lineBase);
         this.dotnet.invokeMethodAsync('OnRunFinished', JSON.stringify(result));
+    }
+
+    /** 워커에 실행 말고 다른 요청을 보내고 결과를 기다림 (2.0: compile-js) */
+    request(type, payload) {
+        const id = 'req-' + (++this.requestId || (this.requestId = 1));
+        return new Promise((resolve) => {
+            this.requests.set(id, resolve);
+            this.worker.postMessage({ type, id, ...payload });
+        });
     }
 
     /** 실행중인 워커를 종료하고 새 워커를 띄움 */
@@ -271,6 +322,8 @@ class Playground {
         if (!this.running) return;
         this.running = false;
         this.runId++;
+        for (const resolve of this.requests.values()) resolve(null);
+        this.requests.clear();
         this.worker.terminate();
         this.startWorker();
         if (!silent) {
@@ -368,8 +421,8 @@ export async function readSharedCode() {
     try { return await decodeCode(match[1]); } catch { return null; }
 }
 
-export function readSavedCode() {
-    try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+export function readSavedCode(key = STORAGE_KEY) {
+    try { return localStorage.getItem(key); } catch { return null; }
 }
 
 export function create(root, dotnet, initialCode) {

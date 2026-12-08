@@ -24,6 +24,10 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # Jyuno 2.0 프리뷰 엔진: 사이트와 다른 Jyuno 버전을 쓰므로 따로 게시해서 wwwroot/next-engine/_framework에 넣음
+      - name: Publish Jyuno 2.0 engine
+        run: dotnet publish Next/JyunoNext.csproj -c Release
+
       - name: Publish
         run: dotnet publish JyunoWeb.csproj -c Release -o publish
 

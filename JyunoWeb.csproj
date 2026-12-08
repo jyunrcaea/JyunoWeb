@@ -22,6 +22,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Next 폴더는 Jyuno 2.0 프리뷰 엔진(JyunoNext.csproj)이라서 따로 빌드함 -->
+    <Compile Remove="Next/**" />
+    <Content Remove="Next/**" />
+    <None Remove="Next/**" />
+  </ItemGroup>
+
+  <!-- 2.0 플레이그라운드는 wwwroot/next-engine/_framework의 엔진을 씀. 없으면 만드는 방법을 알림 -->
+  <Target Name="CheckNextEngine" BeforeTargets="Build" Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/next-engine/_framework/dotnet.js')">
+    <Warning Text="Jyuno 2.0 엔진이 없어서 /next/playground가 동작하지 않습니다. 먼저 'dotnet publish Next/JyunoNext.csproj -c Release'를 실행하세요." />
+  </Target>
+
+  <ItemGroup>
     <!-- Jyuno 1.6.2부터 dynamic(Microsoft.CSharp)을 쓰지 않으므로 Microsoft.CSharp는 보존하지 않음 -->
     <TrimmerRootAssembly Include="Jyuno" />
   </ItemGroup>

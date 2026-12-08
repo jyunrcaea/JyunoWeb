@@ -1,5 +1,6 @@
 // 사이트 공용 스크립트: 코드 강조, 복사
 import { highlightLine } from './jyuno-highlight.js';
+import { highlight as highlightJyuno2 } from './jyuno2-highlight.js';
 
 const csharpKeywords = new Set(('abstract as async await base bool break byte case catch char class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach get goto if implicit in init int interface internal is lock long namespace new null object operator out override params private protected public readonly record ref return sbyte sealed set short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while').split(' '));
 
@@ -67,6 +68,7 @@ export function highlightElement(el, lang) {
     else if (lang === 'csharp') el.innerHTML = highlightCSharp(code);
     else if (lang === 'shell') el.innerHTML = highlightShell(code);
     else if (lang === 'js') el.innerHTML = highlightJs(code);
+    else if (lang === 'jyuno2') el.innerHTML = highlightJyuno2(code);
 }
 
 export function highlightAll(root) {

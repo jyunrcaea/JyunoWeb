@@ -1,0 +1,616 @@
+@page "/next"
+@using System.Text.Json
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Jyuno 2.0 프리뷰 · Jyuno</PageTitle>
+
+<section class="hero nj-hero next-hero">
+    <div class="hero-glow"></div>
+    <div class="container nj-hero-inner">
+        <a class="pill" href="https://www.nuget.org/packages/Jyuno/2.0.0-preview.4" target="_blank" rel="noopener">
+            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.4 · next 분기 →
+        </a>
+        <h1>Jyuno 2.0,<br /><span class="grad">타입이 있는</span> 작은 언어로</h1>
+        <p class="lead">
+            지금 준비 중인 Jyuno 2.0은 언어를 처음부터 다시 만든 버전이에요.
+            중괄호 블록과 .NET 이름의 라이브러리, <b>실행하기 전에 끝나는 타입 검사</b>, 클래스와 인터페이스를 갖췄고,
+            같은 스크립트를 인터프리터, JIT, C# 코드, JavaScript 네 가지 방식으로 똑같이 실행해요.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="next/playground">▶ 2.0 플레이그라운드</a>
+            <a class="btn btn-ghost btn-lg" href="next#diff">1.x와 무엇이 다른가요</a>
+        </div>
+        <button class="install" @onclick="CopyInstall" title="클릭해서 복사">
+            <span class="install-prompt">$</span>
+            <code>dotnet add package Jyuno --prerelease</code>
+            <span class="install-copy">@(installCopied ? "복사됨 ✓" : "복사")</span>
+        </button>
+
+        <div class="nj-stats">
+            <div class="nj-stat">
+                <div class="nj-stat-num">4</div>
+                <div class="nj-stat-label">실행 방식<br /><small>Interpret · JIT · AOT(C#) · Native JS</small></div>
+            </div>
+            <div class="nj-stat">
+                <div class="nj-stat-num">실행 전</div>
+                <div class="nj-stat-label">타입 검사<br /><small>문법, 이름, 타입 오류를 한꺼번에</small></div>
+            </div>
+            <div class="nj-stat">
+                <div class="nj-stat-num">3</div>
+                <div class="nj-stat-label">직접 만드는 타입<br /><small>class · struct · interface</small></div>
+            </div>
+            <div class="nj-stat">
+                <div class="nj-stat-num">.NET</div>
+                <div class="nj-stat-label">이름을 따르는 표준 API<br /><small>List, Dictionary, Json, DateTime …</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding: 0 0 64px">
+    <div class="container">
+        <div class="callout next-callout">
+            <b>프리뷰예요.</b> 문법과 C# API는 정식 버전 전에 바뀔 수 있고, 1.x 코드와 호환되지 않아요.
+            NuGet에서는 <code>--prerelease</code>로만 설치되고, 이 사이트의 문법 가이드, C#에서 쓰기, 플레이그라운드, 문제 풀기는 계속 1.x(1.10.1) 기준이에요.
+            2.0의 전체 문법은 <a href="https://github.com/jyunrcaea/Jyuno/blob/next/Language/README.md" target="_blank" rel="noopener">next 분기의 언어 문서</a>에 있어요.
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="diff">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">같은 프로그램, 두 버전</span>
+            <h2>1.x에서 2.0으로</h2>
+            <p>함수 두 개와 반복문으로 된 같은 프로그램이에요. 2.0은 블록을 중괄호로 묶고, 매개변수 타입을 적고, 연산자와 .NET 이름을 그대로 써요.</p>
+        </div>
+        <div class="nj-compare next-compare">
+            <div class="nj-compare-col">
+                <CodeBlock Code="@Examples.Functions.Code" Title="1.x · script.jyuno" Runnable="true" Copyable="false" />
+            </div>
+            <div class="nj-compare-arrow">→</div>
+            <div class="nj-compare-col">
+                <CodeBlock Code="@CompareCode" Lang="jyuno2" Title="2.0 · main.uno" Runnable="true" Copyable="false" />
+            </div>
+        </div>
+
+        <div class="next-diff">
+            <table class="table">
+                <thead>
+                    <tr><th></th><th>1.x</th><th>2.0 프리뷰</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var (what, before, after) in Differences)
+                    {
+                        <tr>
+                            <td>@what</td>
+                            <td>@((MarkupString)before)</td>
+                            <td>@((MarkupString)after)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">2.0 둘러보기</span>
+            <h2>새로 생긴 것들</h2>
+            <p>모든 예제는 "실행해보기"를 누르면 2.0 플레이그라운드에서 열려요. 브라우저 안에서 진짜 2.0 엔진이 실행해요.</p>
+        </div>
+        <div class="syntax-grid next-cards">
+            @foreach (var card in Cards)
+            {
+                <div class="syntax-card">
+                    <h3>@card.Title</h3>
+                    <CodeBlock Code="@card.Code" Lang="jyuno2" Title="@card.Title" Runnable="true" Copyable="false" />
+                    <p>@((MarkupString)card.Text)</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="modes">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">실행 방식 네 가지</span>
+            <h2>한 번 쓰고, 어디서나 같은 결과</h2>
+            <p>2.0은 스크립트를 먼저 컴파일(문법, 이름, 타입 검사)하고, 그 다음 네 방식 중 하나로 실행해요. 출력, 값, 오류 메시지, 줄 번호는 모두 같고, Jyuno의 테스트가 모든 예제를 네 방식으로 실행해서 비교해요.</p>
+        </div>
+        <div class="next-modes">
+            @foreach (var mode in Modes)
+            {
+                <div class="next-mode">
+                    <div class="next-mode-head">
+                        <b>@mode.Name</b>
+                        @if (mode.Browser)
+                        {
+                            <span class="tag tag-green">이 사이트에서 실행</span>
+                        }
+                    </div>
+                    <p>@((MarkupString)mode.What)</p>
+                    <p class="next-mode-where">@((MarkupString)mode.Where)</p>
+                </div>
+            }
+        </div>
+
+        <div class="next-race" id="race">
+            <div class="next-race-head">
+                <div>
+                    <h3>이 브라우저에서 직접 비교</h3>
+                    <p>같은 코드(100만 이하의 소수 세기)를 세 방식으로 차례로 실행해요. 2.0 엔진(.NET 런타임, 약 2 MB)을 내려받아요.</p>
+                </div>
+                <button class="btn btn-primary" @onclick="RunRace" disabled="@raceRunning">@(raceRunning ? "실행 중…" : raceResults.Count > 0 ? "↻ 다시 실행" : "▶ 비교 시작")</button>
+            </div>
+            <div class="next-race-rows">
+                @foreach (var (mode, label) in RaceModes)
+                {
+                    var row = raceResults.FirstOrDefault(r => r.Mode == mode);
+                    double max = raceResults.Count == 0 ? 1 : raceResults.Max(r => r.Ms);
+                    <div class="next-race-row @(row is not null && raceResults.Count == RaceModes.Length && row.Ms == raceResults.Min(r => r.Ms) ? "win" : "")">
+                        <span>@label</span>
+                        <i style="width: @(row is null ? "0" : Math.Max(1, row.Ms / max * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></i>
+                        <b>@(row is null ? (raceRunning && raceCurrent == mode ? "…" : "") : row.Error ?? FormatMs(row.Ms))</b>
+                    </div>
+                }
+            </div>
+            <p class="next-race-note">@raceNote</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="csharp">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">C#에서 쓰기 (2.0 API)</span>
+            <h2>컴파일하고, 실행하고</h2>
+            <p>호스트가 넣어준 이름만 스크립트에 보인다는 원칙은 그대로예요. 대신 C# API가 <code>Runtime</code> → <code>Script</code>로 바뀌었고, 호스트 함수는 .NET 타입 그대로 받아요.</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <h3>프리뷰 패키지 설치</h3>
+                    <p>.NET Standard 2.1(.NET Core 3.0 이상, Mono, Unity 2021.2 이상)과 .NET 11 이상을 지원해요.</p>
+                    <CodeBlock Code="dotnet add package Jyuno --prerelease" Lang="shell" />
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <h3>런타임에 라이브러리와 호스트 함수 넣기</h3>
+                    <p><code>new Runtime()</code>에는 계산만 하는 라이브러리(String, List, Json, DateTime 계산 등)만 있어요. Console, Math, Random, Time은 골라서 넣고, 점이 있는 이름은 네임스페이스에 들어가요.</p>
+                    <CodeBlock Code="@HostCode" Lang="csharp" />
+                    <CodeBlock Code="@HostScript" Lang="jyuno2" Title="main.uno" Runnable="true" />
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <h3>컴파일하고 실행하기</h3>
+                    <p>문법, 이름, 타입 오류는 <code>Compile</code>에서 한꺼번에 나오고, 실행 중의 오류만 <code>Run</code>에서 나와요. 실행 방식은 <code>ExecutionMode</code>로 골라요.</p>
+                    <CodeBlock Code="@RunCode" Lang="csharp" />
+                    <table class="table">
+                        <thead><tr><th>예외</th><th>언제</th><th>스크립트의 catch</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>JyunoCompileException</code></td><td>문법, 이름, 타입 오류 (<code>Errors</code>에 파일, 줄, 칸)</td><td>-</td></tr>
+                            <tr><td><code>JyunoException</code></td><td>실행 중의 오류 (<code>Line</code>, <code>File</code>)</td><td>잡을 수 있음</td></tr>
+                            <tr><td><code>JyunoThrownException</code></td><td>아무도 잡지 않은 <code>throw</code> (<code>Value</code>)</td><td>잡을 수 있음</td></tr>
+                            <tr><td><code>JyunoLimitException</code></td><td>호출 깊이, 스레드 수, 문자열 길이, 원소 수 등의 한도</td><td>잡을 수 없음</td></tr>
+                            <tr><td>호스트 함수의 예외</td><td>원래 예외 그대로 실행 밖으로</td><td>잡을 수 없음</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                    <h3>미리 바꿔 두기: AOT와 Native JS</h3>
+                    <p>실행 중에 코드를 만들 수 없는 곳(NativeAOT, iOS, Unity IL2CPP)에서는 스크립트를 C# 코드로 바꿔서 프로그램과 함께 컴파일하고, 웹에서는 JavaScript 파일 하나로 바꿔요. 1.x에서 JyunoSdk.NativeJs 패키지였던 Native JS가 2.0에서는 Jyuno 패키지 안에 들어왔어요.</p>
+                    <CodeBlock Code="@AotCode" Lang="csharp" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">프리뷰 · 다중 스레드</span>
+            <h2>스레드, yield, lock</h2>
+            <p>스크립트가 스레드를 만들 수 있어요. 일시정지와 중지는 <code>yield</code> 블록 안에서만 받아서, 어디서 멈출 수 있는지 코드에 보여요. 스레드는 OS 스레드를 만들기 때문에 호스트가 <code>JyunoLibrary.Thread</code>를 넣었을 때만 써요.</p>
+        </div>
+        <div class="next-thread">
+            <CodeBlock Code="@ThreadCode" Lang="jyuno2" Title="스레드 (이 사이트에서는 실행할 수 없어요)" />
+            <ul class="next-points">
+                <li><code>Thread { }</code>는 만들기만 하고, <code>t.Run</code>으로 시작해요. <code>t.Pause</code>, <code>t.Resume</code>, <code>t.Stop</code>, <code>t.Join</code>, <code>t.State</code>.</li>
+                <li><code>yield { }</code> 안에서는 문장마다, 거기서 부른 함수 안에서는 함수에 들어갈 때와 반복 한 바퀴마다 일시정지와 중지를 확인해요. 밖에서는 비용이 없어요.</li>
+                <li><code>lock x { }</code> 안에서는 일시정지와 중지를 미뤄서, 멈춘 스레드가 잠금을 쥐고 있지 않아요.</li>
+                <li>메인 코드가 끝나면 남은 스레드에 중지를 요청하고 기다려요. 한번에 실행할 수 있는 스레드 수는 호스트가 정해요 (기본 16).</li>
+                <li>브라우저(Blazor WebAssembly)는 스레드를 만들 수 없어서 이 사이트의 플레이그라운드에서는 쓸 수 없어요. <code>yield</code>와 <code>lock</code>은 그대로 써도 아무 일도 하지 않아요.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">어디까지 왔나요</span>
+            <h2>프리뷰 기록과 다음 단계</h2>
+        </div>
+        <div class="next-roadmap">
+            <ol class="next-timeline">
+                @foreach (var (version, date, text) in Timeline)
+                {
+                    <li>
+                        <b>@version</b> <small>@date</small>
+                        <p>@((MarkupString)text)</p>
+                    </li>
+                }
+            </ol>
+            <div class="next-todo">
+                <h3>아직 없는 것</h3>
+                <p>다음 단계에서 정해요.</p>
+                <div class="next-todo-list">
+                    @foreach (var item in Todo)
+                    {
+                        <span class="tag">@item</span>
+                    }
+                </div>
+                <p class="next-todo-note">1.x는 계속 <code>master</code> 분기와 NuGet의 1.x 버전으로 쓸 수 있어요.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <div class="cta-inner">
+            <div>
+                <h2>2.0을 지금 실행해 보세요</h2>
+                <p>설치 없이, 브라우저 안의 2.0 엔진으로. 예제 16개가 준비되어 있어요.</p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-light btn-lg" href="next/playground">▶ 2.0 플레이그라운드</a>
+                <a class="btn btn-outline-light btn-lg" href="https://github.com/jyunrcaea/Jyuno/blob/next/Language/README.md" target="_blank" rel="noopener">2.0 언어 문서</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    bool installCopied;
+    IJSObjectReference? site;
+    IJSObjectReference? module;
+    IJSObjectReference? runner;
+
+    sealed record RaceResult(string Mode, double Ms, string? Error);
+    readonly List<RaceResult> raceResults = [];
+    bool raceRunning;
+    string? raceCurrent;
+    string raceNote = "Interpret와 JIT는 브라우저 안의 .NET(WebAssembly)이, Native JS는 브라우저의 JS 엔진이 실행해요. 컴파일과 변환 시간은 빼고 실행 시간만 비교해요.";
+
+    static readonly (string Mode, string Label)[] RaceModes = [("interpret", "Interpret"), ("jit", "JIT"), ("native-js", "Native JS")];
+
+    const string CompareCode = """
+        using Jyuno
+
+        long Fact, long n {
+            if n == 0 { return 1 }
+            return n * (Fact n - 1)
+        }
+
+        long Fib, long n {
+            if n < 2 { return n }
+            return (Fib n - 1) + (Fib n - 2)
+        }
+
+        Console.WriteLine "10! = " + (Fact 10)
+        Console.Write "피보나치: "
+        for i in Array.Range 15 {
+            Console.Write (Fib i) + " "
+        }
+        Console.WriteLine
+        """;
+
+    static readonly (string What, string Before, string After)[] Differences = [
+        ("블록", "<code>if … end</code>, <code>func … endfunc</code>", "중괄호 <code>{ }</code>. 한 줄이면 <code>if x == y { return 1 }</code>"),
+        ("이름", "<code>console.writeline</code> (점도 이름의 일부)", "<code>Console.WriteLine</code>: 점은 네임스페이스와 멤버를 잇는 연산자, <code>using Jyuno</code>로 줄여 씀"),
+        ("타입", "실행 중에 값으로 정해짐", "<code>int</code>, <code>long</code>, <code>string</code>, <code>T?</code> 등 .NET 타입과 타입 추론. 타입 오류는 실행 전에"),
+        ("함수", "<code>func 이름</code>과 <code>param</code>", "<code>long Mul, int x, long y { }</code>, <code>auto</code> 함수, 람다 <code>{ x => x * 2 }</code>, <code>constexpr</code>"),
+        ("함수 값", "<code>@이름</code>", "<code>:이름</code>"),
+        ("멤버 호출", "<code>string.trim s</code>", "<code>s.Trim</code>, <code>xs.Add 4</code>도 됨"),
+        ("직접 만드는 타입", "<code>struct</code>", "<code>class</code>(상속, 가상 함수), <code>struct</code>(값), <code>interface</code>"),
+        ("이름 묶기", "-", "<code>namespace</code>, <code>using</code>, 호스트가 허용한 <code>import</code>"),
+        ("줄 번호", "0부터, <code>goto</code>와 레이블", "1부터, <code>goto</code> 없음"),
+        ("실행 방식", "인터프리터", "Interpret, JIT, AOT(C# 코드), Native JS"),
+        ("C# API", "<code>runtime.Create(lines)</code> → <code>interpreter.Run()</code>", "<code>runtime.Compile(source)</code> → <code>script.Run()</code>"),
+        ("라이브러리 고르기", "명령어 묶음 <code>JyunoCommandSetup</code>", "<code>runtime.AddLibrary(JyunoLibrary.Console, …)</code>"),
+    ];
+
+    sealed record Card(string Title, string Code, string Text);
+
+    static readonly Card[] Cards = [
+        new("타입 추론과 null", """
+            using Jyuno
+
+            int x = 10
+            y = 20  // 처음 쓰이는 곳에서 int로 정해짐
+            Console.WriteLine x + y
+            auto ratio = 1.5f  // float
+
+            int? count = null  // ?가 있어야 null을 넣을 수 있음
+            Console.WriteLine (count ?? -1)
+            string? nick = null
+            Console.WriteLine (nick?.Length ?? 0)
+            """,
+            "타입을 적지 않은 변수는 처음 정해지는 곳에서 타입이 정해지고 그 뒤로 바뀌지 않아요. 물음표가 없는 타입에는 <code>null</code>을 넣을 수 없어요."),
+        new("함수, 람다, 함수 값", """
+            using Jyuno
+
+            auto Twice, x { return x + x }  // 인자 타입마다 따로 검사
+            Console.WriteLine (Twice 21)
+            Console.WriteLine (Twice "ab")
+
+            xs = [5, 3, 8, 1]
+            Console.WriteLine (xs.Where { x => x > 2 })
+            Console.WriteLine (xs.Select { x => x * 10 })
+            f = :Twice  // 함수 값
+            Console.WriteLine (f 1.5)
+            """,
+            "<code>auto</code> 함수는 C#의 제네릭 메서드처럼 인자 타입마다 검사해요. 람다와 함수 값은 .NET의 <code>Func</code>/<code>Action</code>이라서 호스트에 그대로 넘길 수 있어요."),
+        new("클래스와 상속", """
+            using Jyuno
+
+            class Animal { sound =>  // 본문이 곧 생성자
+                string Sound = sound
+                string Speak { return "..." + Sound }
+            }
+            class Cat {
+                base = Animal "meow"  // 상속
+                string Speak { return "Cat: " + Sound }
+            }
+
+            Animal a = Cat  // 업캐스팅
+            Console.WriteLine a.Speak  // 가상 함수: Cat의 것
+            Console.WriteLine a
+            """,
+            "클래스 본문이 곧 생성자이고, 생성자에서 대입한 이름이 필드예요. <code>base = 부모 인자</code>로 상속하고, 모든 메서드는 가상 함수예요."),
+        new("인터페이스와 형변환", """
+            using Jyuno
+
+            interface IShape { double Area }
+            class Circle { double r =>
+                this IShape  // 구현
+                double R = r
+                double Area { return 3.14 * R * R }
+            }
+
+            IShape s = Circle 2.0
+            Console.WriteLine s.Area
+            Circle? c = s -> Circle  // 실패하면 null
+            Console.WriteLine c?.R
+            """,
+            "<code>this IA IB</code>로 인터페이스를 구현해요. 업캐스팅은 암묵적이고, 그 밖의 형변환 <code>x -> T</code>는 실패하면 <code>null</code>이에요."),
+        new("구조체는 값", """
+            using Jyuno
+
+            struct Vec { double x, double y =>
+                double X = x
+                double Y = y
+            }
+
+            p = Vec 1.0 2.0
+            q = p  // 복사
+            q.X = 9.0
+            Console.WriteLine p  // 그대로
+            Console.WriteLine q
+            Console.WriteLine p == (Vec 1.0 2.0)
+            """,
+            "구조체는 C#처럼 넣을 때마다 복사되고 <code>==</code>는 필드를 비교해요. 클래스는 같은 객체를 가리키고 <code>==</code>는 같은 객체인지 봐요."),
+        new("컬렉션과 Json", """
+            using Jyuno
+
+            ages = ["mimi": 3, "bo": 5]
+            ages["ro"] = 9
+            for p in ages {
+                Console.WriteLine p.Key + "=" + p.Value
+            }
+            class Pet { string Name = "Bo" ; int Age = 5 }
+            text = Json.Stringify Pet
+            Console.WriteLine text
+            Pet back = Json.Deserialize text
+            Console.WriteLine back.Name
+            """,
+            "<code>[\"키\": 값]</code>은 Dictionary예요. HashSet, Queue, Stack, PriorityQueue, <code>bigint</code>, Json, DateTime, <code>String.Format</code>까지 .NET 이름으로 들어 있어요."),
+    ];
+
+    sealed record ModeInfo(string Name, string What, string Where, bool Browser);
+
+    static readonly ModeInfo[] Modes = [
+        new("Interpret", "트리를 타입별 노드로 한번 바꿔 두고 실행해요. IL을 만들지 않아요. (기본값)", "컴파일이 빨라야 할 때, JIT를 쓸 수 없는 곳 (iOS, Unity IL2CPP)", true),
+        new("JIT", "파일과 함수를 Expression 트리로 바꾸고 .NET JIT로 컴파일해요. 함수는 처음 불릴 때 컴파일해요.", "오래 도는 스크립트", true),
+        new("AOT (Native C#)", "스크립트를 C# 코드로 바꿔서 프로그램과 함께 컴파일해요. 실행할 때 파싱, 타입 검사, IL 생성이 없어요.", "NativeAOT, iOS, Unity IL2CPP에서 컴파일한 코드의 속도로. <code>jyuno build --aot</code>", false),
+        new("Native JS", "스크립트를 JavaScript 파일 하나로 바꿔요. 런타임이 파일 안에 들어 있어서 따로 설치할 것이 없어요.", "Node.js, 브라우저. (스레드와 <code>decimal</code>은 쓸 수 없음)", true),
+    ];
+
+    const string HostCode = """
+        using Jyuno;
+
+        var runtime = new Runtime();
+        runtime.AddLibrary(JyunoLibrary.Console, JyunoLibrary.Math);
+        runtime.AddFunction("Game.Spawn",
+            (string name, int count) => world.Spawn(name, count));
+        runtime.AddFunction("Game.Distance",
+            (double x, double y) => Math.Sqrt(x * x + y * y), pure: true);
+        runtime.AddConstant("Game.MaxLevel", 99);
+        """;
+
+    const string HostScript = """
+        using Jyuno
+        using Game
+
+        total = Spawn "slime" 3
+        Console.WriteLine "지금까지 " + total + "마리"
+        Console.WriteLine (Distance 3.0 4.0)    // pure + 상수 인자: 컴파일할 때 계산
+        Console.WriteLine MaxLevel
+        """;
+
+    const string RunCode = """
+        Script script = runtime.Compile(source, "main.uno", ExecutionMode.Jit);
+        object? result = script.Run(cancellationToken);   // 최상위의 return 값
+
+        // 스크립트 함수를 델리게이트로 받기, 전역 변수 읽고 쓰기
+        var add = script.GetFunction<Func<long, long, long>>("Add2");
+        script.SetGlobal("level", 3L);
+
+        // import는 호스트가 허락해야 함 (기본값은 허용 안 함)
+        runtime.Import = ImportPolicy.Directories("/game/scripts", "/game/mods");
+        """;
+
+    const string AotCode = """
+        // 빌드 단계에서: 스크립트를 C# 코드로
+        string cs = runtime.GenerateCSharpFile("main.uno",
+            new CSharpOptions { Namespace = "Game", ClassName = "MainScript" });
+        // 프로그램에서: 만들 때와 같은 라이브러리와 호스트 함수를 넣은 런타임으로 실행
+        object? result = Game.MainScript.Run(runtime, token);
+
+        // JavaScript 파일 하나로: node main.js로 실행하거나,
+        // 브라우저에서 JyunoProgram.run({ write, readLine, host })
+        string js = runtime.GenerateJavaScriptFile("main.uno");
+        """;
+
+    const string ThreadCode = """
+        using Jyuno
+
+        t = Thread {  // 만들기만 함 (JyunoLibrary.Thread)
+            Console.Write "Hello,"
+            yield {  // 여기부터 일시정지와 중지를 받음
+                Wait 1000
+                Console.Write " World"
+            }
+        }
+        t.Run  // 시작
+        t.Pause  // "Hello,"만 쓰고 멈춤
+        t.Resume
+        t.Join  // 끝날 때까지 기다림
+        """;
+
+    static readonly (string Version, string Date, string Text)[] Timeline = [
+        ("2.0.0-preview.2", "2026-12-04", "새 언어와 두 실행 방식 Interpret, JIT. 타입 추론, 중괄호 블록, 네임스페이스, 멤버 호출, <code>Wait</code>, 스레드와 <code>yield</code>, <code>lock</code>"),
+        ("2.0.0-preview.3", "2026-12-05", "AOT(Native C#)와 Native JS: 스크립트를 C# 코드나 JavaScript 파일 하나로"),
+        ("2.0.0-preview.4", "2026-12-06", "클래스, 구조체, 인터페이스와 표준 API (컬렉션, <code>bigint</code>, Json, 날짜와 시간, 서식과 유틸). <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
+        ("next 분기", "지금", "코드 리뷰에서 찾은 문제 고치기: 조건 연산자와 null, null 좁히기와 람다, 네임스페이스 타입의 짧은 이름, 자기 자신을 담은 컬렉션의 출력 <code>[...]</code> 등"),
+    ];
+
+    static readonly string[] Todo = ["연산자 오버로딩", "private 멤버", "파일 라이브러리", "정규식", "메모리 한도", "1.x 변환기 (jyuno migrate)"];
+
+    const string RaceCode = """
+        using Jyuno
+
+        int CountPrimes, int limit {
+            bool[] composite = Array.New limit + 1
+            int count = 0
+            int i = 2
+            while i <= limit {
+                if !composite[i] {
+                    count += 1
+                    if i <= limit / i {
+                        int j = i * i
+                        while j <= limit {
+                            composite[j] = true
+                            j += i
+                        }
+                    }
+                }
+                i += 1
+            }
+            return count
+        }
+        return CountPrimes 1000000
+        """;
+
+    async Task CopyInstall()
+    {
+        site ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/site.js");
+        installCopied = await site.InvokeAsync<bool>("copyText", "dotnet add package Jyuno --prerelease");
+        if (installCopied)
+        {
+            StateHasChanged();
+            await Task.Delay(1500);
+            installCopied = false;
+        }
+    }
+
+    async Task RunRace()
+    {
+        if (raceRunning)
+            return;
+        raceRunning = true;
+        raceResults.Clear();
+        try
+        {
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/next-playground.js");
+            if (runner is null)
+            {
+                raceNote = "2.0 엔진을 내려받고 있어요…";
+                StateHasChanged();
+                runner = await module.InvokeAsync<IJSObjectReference>("createRunner");
+            }
+            string version = await runner.InvokeAsync<string>("ready");
+            string? answer = null;
+            foreach (var (mode, _) in RaceModes)
+            {
+                raceCurrent = mode;
+                raceNote = $"Jyuno {version} · {mode switch { "jit" => "JIT", "native-js" => "Native JS", _ => "Interpret" }}로 실행하는 중…";
+                StateHasChanged();
+                var options = JsonSerializer.Serialize(new NextOptions { Mode = mode }, NextJsonContext.Default.NextOptions);
+                var element = await runner.InvokeAsync<JsonElement>("run", RaceCode, options);
+                var result = element.Deserialize(NextJsonContext.Default.NextResult);
+                if (result is null || result.Status != "ok")
+                {
+                    raceResults.Add(new(mode, 0, "오류"));
+                    continue;
+                }
+                answer ??= result.Value;
+                raceResults.Add(new(mode, result.ElapsedMs, result.Value == answer ? null : "결과가 다름"));
+            }
+            raceNote = $"세 방식 모두 소수 {answer}개. 실행 시간만 비교했고(컴파일과 변환 제외), 기기와 브라우저마다 달라요. Jyuno {version}";
+        }
+        catch (Exception e)
+        {
+            raceNote = "비교하지 못했어요: " + e.Message;
+        }
+        finally
+        {
+            raceRunning = false;
+            raceCurrent = null;
+        }
+    }
+
+    static string FormatMs(double ms) => ms < 1000 ? $"{ms:0.#}ms" : $"{ms / 1000:0.00}s";
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (runner is not null)
+            {
+                await runner.InvokeVoidAsync("dispose");
+                await runner.DisposeAsync();
+            }
+            if (module is not null)
+                await module.DisposeAsync();
+            if (site is not null)
+                await site.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+    }
+}

@@ -6,3 +6,5 @@ publish/
 .vscode/
 .idea/
 node_modules/
+# Jyuno 2.0 엔진 (dotnet publish Next/JyunoNext.csproj -c Release 가 만듦)
+wwwroot/next-engine/
