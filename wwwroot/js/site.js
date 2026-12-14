@@ -63,6 +63,8 @@ function highlightShell(code) {
 }
 
 export function highlightElement(el, lang) {
+    // 강조하기 전에 페이지를 떠나면 요소가 이미 없음
+    if (!el) return;
     const code = el.textContent;
     if (lang === 'jyuno') el.innerHTML = code.split('\n').map(highlightLine).join('\n');
     else if (lang === 'csharp') el.innerHTML = highlightCSharp(code);

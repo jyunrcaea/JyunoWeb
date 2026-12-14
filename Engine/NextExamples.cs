@@ -63,44 +63,84 @@ public static class NextExamples
         "functions" ,
         "시작하기" ,
         "함수, 람다, 함수 값" ,
-        "auto 함수는 인자 타입마다 따로 검사하고, 타입을 적은 함수는 그 타입으로 검사해요. :이름은 함수 값, { x => ... }는 람다예요." ,
+        "함수는 '반환타입 이름 { 매개변수 => 본문 }'으로 선언하고, 어디에 있든 처음부터 부를 수 있어요. auto 함수는 인자 타입마다 따로 검사해요. :이름은 함수 값, { x => ... }는 람다예요." ,
         """
         using Jyuno
 
+        Console.WriteLine (Fib 20)          // 함수 선언은 호이스팅: 아래에 있어도 부를 수 있음
+
         // auto 함수: 인자 타입마다 따로 검사 (제네릭 메서드처럼)
-        auto Add2, x, y {
+        auto Add2 { x, y =>
             return x + y
         }
         // 타입을 적은 함수
-        long Fib, long n {
+        long Fib { long n =>
             if n < 2 { return n }
             return (Fib n - 1) + (Fib n - 2)
         }
+        // 본문이 식 하나면 return 생략
+        auto Square { x => x * x }
 
         Console.WriteLine (Add2 1 2)
         Console.WriteLine (Add2 "a" "b")
         Console.WriteLine (Add2 1.5 2)
-        Console.WriteLine (Fib 20)
+        Console.WriteLine (Square 12)
 
         // 함수 값과 람다
         f = :Add2
         Console.WriteLine (f 3 4)
-        twice = { x => x * 2 }
+        twice = { x => x * 2 }              // 람다를 변수에 대입 (대입한 뒤부터 씀)
         Console.WriteLine (twice 21)
 
-        xs = [5, 3, 8, 1, 9, 2]
-        evens = xs.Where { x => x % 2 == 0 }
-        squares = xs.Select { x => x * x }
+        xs = [5, 3, 8, 1, 9, 2]             // 배열 long[]
+        evens = xs.Filter { x => x % 2 == 0 }
+        squares = xs.Map :Square
         Console.WriteLine evens
         Console.WriteLine squares
-        Console.WriteLine (xs.Aggregate 0 { acc, x => acc + x })
+        Console.WriteLine (xs.Fold 0 { acc, x => acc + x })
 
         // 바깥 변수를 붙잡는 람다
         total = 0
-        List.ForEach xs { x =>
+        xs.Iter { x =>
             total += x
         }
         Console.WriteLine "합계 " + total
+        """);
+
+    public static readonly NextExample Arrays = new(
+        "arrays" ,
+        "시작하기" ,
+        "배열과 Array 모듈" ,
+        "타입을 적지 않은 [1, 2, 3]은 배열이에요. xs[^1], 슬라이스 xs[1..^1], 스프레드 [0, ...xs]를 쓰고, F#의 Array 모듈 함수(Map, Filter, Fold, Zip, Windowed 등)를 멤버처럼 불러요. (preview.5)" ,
+        """
+        using Jyuno
+
+        xs = [5, 3, 8, 1, 9, 2]            // 타입을 적지 않은 [...]는 배열 (long[])
+        Console.WriteLine xs[0] + " " + xs[^1]   // 처음과 끝에서 첫째
+        Console.WriteLine xs[1..^1]        // 슬라이스
+        Console.WriteLine [0, ...xs, 10]   // 스프레드
+
+        dp = long[xs.Length + 1]           // 길이를 정한 배열, 모두 0
+        for i in Array.Range xs.Length {
+            dp[i + 1] = dp[i] + xs[i]      // 누적 합
+        }
+        Console.WriteLine dp
+
+        // F#의 Array 모듈: xs.Map f는 Array.Map xs f와 같음
+        Console.WriteLine (xs.Map { x => x * x })
+        Console.WriteLine (xs.Filter { x => x % 2 == 1 })
+        Console.WriteLine (xs.Fold 0 { acc, x => acc + x })
+        Console.WriteLine (xs.SortBy { x => -x })
+        Console.WriteLine ((xs.TryFind { x => x > 100 }) ?? -1) // 찾지 못하면 null
+        Console.WriteLine (Array.Zip xs (xs.Map { x => x * 10 }))
+        Console.WriteLine (xs.Windowed 3)
+        parts = xs.Partition { x => x % 2 == 1 }
+        Console.WriteLine "홀수 " + parts.Item1 + ", 짝수 " + parts.Item2
+
+        // 리스트가 필요하면 받는 자리에 타입을 적음
+        List<string> names = ["mimi", "bo"]
+        names.Add "ro"
+        Console.WriteLine names
         """);
 
     public static readonly NextExample Control = new(
@@ -127,7 +167,7 @@ public static class NextExamples
         Console.WriteLine
 
         // try / catch / finally와 throw
-        int Divide, int a, int b {
+        int Divide { int a, int b =>
             if b == 0 { throw "0으로 나눌 수 없어요" }
             return a / b
         }
@@ -232,7 +272,7 @@ public static class NextExamples
         struct Vec { double x, double y =>
             double X = x
             double Y = y
-            void Move, double dx, double dy {
+            void Move { double dx, double dy =>
                 X += dx
                 Y += dy
             }
@@ -259,6 +299,60 @@ public static class NextExamples
         Console.WriteLine b1 == (Box 100.0)     // 클래스의 ==는 같은 객체인지
         """);
 
+    public static readonly NextExample Operators = new(
+        "operators" ,
+        "타입 만들기" ,
+        "연산자 오버로드, 프로퍼티, 인덱서" ,
+        "반환타입 operator+ { a, b => ... }로 연산자를 정의하고, get/set이 있는 프로퍼티와 this[] 인덱서를 만들어요. private 멤버는 타입 안에서만 보여요. (preview.5)" ,
+        """
+        using Jyuno
+
+        struct Vec2 { double x, double y =>
+            X = x
+            Y = y
+            Vec2 operator* { Vec2 a, double k => Vec2 (a.X * k) (a.Y * k) }
+        }
+        Vec2 operator+ { Vec2 a, Vec2 b => Vec2 (a.X + b.X) (a.Y + b.Y) }   // 식 하나면 return 생략
+        Vec2 operator- { Vec2 a => Vec2 (-a.X) (-a.Y) }                     // 단항
+
+        p = (Vec2 1 2) + (Vec2 3 4)
+        Console.WriteLine p
+        Console.WriteLine p * 2
+        p += Vec2 1 1                       // 복합 대입도 됨
+        Console.WriteLine (-p)
+
+        class Temperature {
+            private celsius = 0.0           // private 필드
+            double Celsius, get { celsius }, set { v =>
+                if v < -273.15 { throw "절대 영도보다 낮아요" }
+                celsius = v
+            }
+            double Fahrenheit, get { celsius * 9 / 5 + 32 }, set { f => Celsius = (f - 32) * 5 / 9 }
+        }
+        t = Temperature
+        t.Fahrenheit = 212
+        Console.WriteLine t.Celsius
+        t.Celsius += 5                      // get으로 읽고 set으로 씀
+        Console.WriteLine t.Fahrenheit
+        try {
+            t.Celsius = -300
+        } catch e {
+            Console.WriteLine "잡음: " + e.Message
+        }
+
+        class BitSet { size =>
+            private data = int[] ((size + 31) / 32)
+            bool this[], get { i => data[i / 32] & (1 << (i % 32)) }, set { i, on =>
+                if on { data[i / 32] |= 1 << (i % 32) } else { data[i / 32] &= ~(1 << (i % 32)) }
+            }
+        }
+        b = BitSet 100
+        b[40] = true
+        b[7] = true
+        b[7] = false
+        Console.WriteLine b[40] + " " + b[7]
+        """);
+
     public static readonly NextExample Namespaces = new(
         "namespaces" ,
         "타입 만들기" ,
@@ -270,18 +364,18 @@ public static class NextExamples
         namespace Shop {
             const double Tax = 0.1
             namespace Items {
-                double Price, string name {
+                double Price { string name =>
                     if name == "apple" { return 1.2 }
                     if name == "melon" { return 3.5 }
                     return 0.0
                 }
             }
-            double Total, List<string> names {
+            double Total { List<string> names =>
                 double sum = 0.0
                 for n in names { sum += Items.Price n }   // 바깥 네임스페이스 기준의 이름
                 return sum * (1.0 + Tax)
             }
-            void Log, string msg {
+            void Log { string msg =>
                 ::Jyuno.Console.WriteLine "[Shop] " + msg   // ::는 전역부터 찾음
             }
         }
@@ -329,7 +423,7 @@ public static class NextExamples
         words = ["kiwi", "apple", "fig", "banana", "cherry"]
         byLength = words.GroupBy { w => w.Length }
         for g in byLength {
-            Console.WriteLine (g.Key + ": " + g.Value)
+            Console.WriteLine (g.Item1 + ": " + g.Item2)
         }
         """);
 
@@ -412,7 +506,7 @@ public static class NextExamples
         """
         using Jyuno
 
-        bigint Factorial, int n {
+        bigint Factorial { int n =>
             bigint r = 1n
             for i in Array.Range 1 n { r *= i }    // 1부터 n개
             return r
@@ -441,12 +535,12 @@ public static class NextExamples
         using Jyuno
 
         // constexpr 함수를 상수 인자로 부르면 컴파일할 때 계산
-        constexpr long Pow2, int n {
+        constexpr long Pow2 { int n =>
             long r = 1
             repeat n { r *= 2 }
             return r
         }
-        constexpr string Greeting, string who {
+        constexpr string Greeting { string who =>
             return "Hello, " + who + "!"
         }
 
@@ -518,7 +612,7 @@ public static class NextExamples
         using Jyuno
 
         // 에라토스테네스의 체: 실행 방식(Interpret, JIT, Native JS)을 바꿔 가며 시간을 비교해 보세요
-        int CountPrimes, int limit {
+        int CountPrimes { int limit =>
             bool[] composite = Array.New limit + 1
             int count = 0
             int i = 2
@@ -543,7 +637,7 @@ public static class NextExamples
         Console.WriteLine "걸린 시간: " + w.ElapsedMilliseconds + "ms"
         """);
 
-    public static readonly IReadOnlyList<NextExample> All = [Hello , Types , Functions , Control , Input , Classes , Structs , Namespaces , Collections , Json , Datetime , Bigint , Constexpr , TypeErrors , Host , Bench];
+    public static readonly IReadOnlyList<NextExample> All = [Hello , Types , Functions , Arrays , Control , Input , Classes , Structs , Operators , Namespaces , Collections , Json , Datetime , Bigint , Constexpr , TypeErrors , Host , Bench];
 
     public static IEnumerable<(string Group, IEnumerable<NextExample> Items)> Groups =>
         All.GroupBy(e => e.Group).Select(g => (g.Key, (IEnumerable<NextExample>)g));

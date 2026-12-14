@@ -8,13 +8,13 @@
 <section class="hero nj-hero next-hero">
     <div class="hero-glow"></div>
     <div class="container nj-hero-inner">
-        <a class="pill" href="https://www.nuget.org/packages/Jyuno/2.0.0-preview.4" target="_blank" rel="noopener">
-            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.4 · next 분기 →
+        <a class="pill" href="https://github.com/jyunrcaea/Jyuno/tree/next" target="_blank" rel="noopener">
+            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.6 · next 분기 →
         </a>
         <h1>Jyuno 2.0,<br /><span class="grad">타입이 있는</span> 작은 언어로</h1>
         <p class="lead">
             지금 준비 중인 Jyuno 2.0은 언어를 처음부터 다시 만든 버전이에요.
-            중괄호 블록과 .NET 이름의 라이브러리, <b>실행하기 전에 끝나는 타입 검사</b>, 클래스와 인터페이스를 갖췄고,
+            중괄호 블록과 .NET 이름의 라이브러리, <b>실행하기 전에 끝나는 타입 검사</b>, 클래스와 인터페이스, 배열과 연산자 오버로드를 갖췄고,
             같은 스크립트를 인터프리터, JIT, C# 코드, JavaScript 네 가지 방식으로 똑같이 실행해요.
         </p>
         <div class="hero-actions">
@@ -63,7 +63,7 @@
         <div class="section-head">
             <span class="eyebrow">같은 프로그램, 두 버전</span>
             <h2>1.x에서 2.0으로</h2>
-            <p>함수 두 개와 반복문으로 된 같은 프로그램이에요. 2.0은 블록을 중괄호로 묶고, 매개변수 타입을 적고, 연산자와 .NET 이름을 그대로 써요.</p>
+            <p>함수 두 개와 반복문으로 된 같은 프로그램이에요. 2.0은 블록을 중괄호로 묶고, 함수를 <code>반환타입 이름 { 매개변수 => 본문 }</code>으로 선언하고, 연산자와 .NET 이름을 그대로 써요.</p>
         </div>
         <div class="nj-compare next-compare">
             <div class="nj-compare-col">
@@ -213,6 +213,9 @@
                     <h3>미리 바꿔 두기: AOT와 Native JS</h3>
                     <p>실행 중에 코드를 만들 수 없는 곳(NativeAOT, iOS, Unity IL2CPP)에서는 스크립트를 C# 코드로 바꿔서 프로그램과 함께 컴파일하고, 웹에서는 JavaScript 파일 하나로 바꿔요. 1.x에서 JyunoSdk.NativeJs 패키지였던 Native JS가 2.0에서는 Jyuno 패키지 안에 들어왔어요.</p>
                     <CodeBlock Code="@AotCode" Lang="csharp" />
+                    <p>preview.6부터 AOT로 만든 코드를 실행하는 쪽은 컴파일러에 닿지 않아요. 그래서 NativeAOT 실행 파일에서 컴파일러가 트리밍되고, Jyuno에서 나오는 트리밍/AOT 경고가 <b>0개</b>예요. (CI가 6개 RID에서 게시하고 실행해서 확인) <code>import</code>는 C/C++의 include처럼 만들 때 그 파일을 함께 넣어요.</p>
+                    <p><a href="https://github.com/jyunrcaea/JyunoSdk/tree/next" target="_blank" rel="noopener">JyunoSdk</a>의 <code>Jyuno.Build</code> 패키지를 넣으면 빌드할 때 <code>.uno</code> 파일이 AOT 코드로 바뀌어 함께 컴파일되고, 스크립트의 오류는 파일과 줄이 있는 빌드 오류로 나와요. 명령어로는 <code>jyuno build main.uno --aot</code>가 NativeAOT 실행 파일을 만들어요.</p>
+                    <CodeBlock Code="@BuildCode" Lang="xml" Title="MyGame.csproj" />
                 </div>
             </div>
         </div>
@@ -275,7 +278,7 @@
         <div class="cta-inner">
             <div>
                 <h2>2.0을 지금 실행해 보세요</h2>
-                <p>설치 없이, 브라우저 안의 2.0 엔진으로. 예제 16개가 준비되어 있어요.</p>
+                <p>설치 없이, 브라우저 안의 2.0 엔진으로. 예제 18개가 준비되어 있어요.</p>
             </div>
             <div class="cta-actions">
                 <a class="btn btn-light btn-lg" href="next/playground">▶ 2.0 플레이그라운드</a>
@@ -302,12 +305,12 @@
     const string CompareCode = """
         using Jyuno
 
-        long Fact, long n {
+        long Fact { long n =>
             if n == 0 { return 1 }
             return n * (Fact n - 1)
         }
 
-        long Fib, long n {
+        long Fib { long n =>
             if n < 2 { return n }
             return (Fib n - 1) + (Fib n - 2)
         }
@@ -324,10 +327,11 @@
         ("블록", "<code>if … end</code>, <code>func … endfunc</code>", "중괄호 <code>{ }</code>. 한 줄이면 <code>if x == y { return 1 }</code>"),
         ("이름", "<code>console.writeline</code> (점도 이름의 일부)", "<code>Console.WriteLine</code>: 점은 네임스페이스와 멤버를 잇는 연산자, <code>using Jyuno</code>로 줄여 씀"),
         ("타입", "실행 중에 값으로 정해짐", "<code>int</code>, <code>long</code>, <code>string</code>, <code>T?</code> 등 .NET 타입과 타입 추론. 타입 오류는 실행 전에"),
-        ("함수", "<code>func 이름</code>과 <code>param</code>", "<code>long Mul, int x, long y { }</code>, <code>auto</code> 함수, 람다 <code>{ x => x * 2 }</code>, <code>constexpr</code>"),
+        ("함수", "<code>func 이름</code>과 <code>param</code>", "<code>long Mul { int x, long y => … }</code>(호이스팅), <code>auto</code> 함수, 식 하나면 <code>return</code> 생략, 람다 <code>{ x => x * 2 }</code>, <code>constexpr</code>"),
         ("함수 값", "<code>@이름</code>", "<code>:이름</code>"),
         ("멤버 호출", "<code>string.trim s</code>", "<code>s.Trim</code>, <code>xs.Add 4</code>도 됨"),
-        ("직접 만드는 타입", "<code>struct</code>", "<code>class</code>(상속, 가상 함수), <code>struct</code>(값), <code>interface</code>"),
+        ("배열", "리스트 하나", "<code>[1, 2, 3]</code>은 배열, <code>int[10]</code>, <code>xs[^1]</code>, 슬라이스 <code>xs[1..^1]</code>, 스프레드 <code>[0, ...xs]</code>, F#의 <code>Array</code> 모듈"),
+        ("직접 만드는 타입", "<code>struct</code>", "<code>class</code>(상속, 가상 함수), <code>struct</code>(값), <code>interface</code>, 연산자 오버로드, 프로퍼티, 인덱서, <code>private</code>"),
         ("이름 묶기", "-", "<code>namespace</code>, <code>using</code>, 호스트가 허용한 <code>import</code>"),
         ("줄 번호", "0부터, <code>goto</code>와 레이블", "1부터, <code>goto</code> 없음"),
         ("실행 방식", "인터프리터", "Interpret, JIT, AOT(C# 코드), Native JS"),
@@ -355,13 +359,13 @@
         new("함수, 람다, 함수 값", """
             using Jyuno
 
-            auto Twice, x { return x + x }  // 인자 타입마다 따로 검사
+            auto Twice { x => x + x }        // 인자 타입마다 따로 검사
             Console.WriteLine (Twice 21)
             Console.WriteLine (Twice "ab")
 
             xs = [5, 3, 8, 1]
-            Console.WriteLine (xs.Where { x => x > 2 })
-            Console.WriteLine (xs.Select { x => x * 10 })
+            Console.WriteLine (xs.Filter { x => x > 2 })
+            Console.WriteLine (xs.Map { x => x * 10 })
             f = :Twice  // 함수 값
             Console.WriteLine (f 1.5)
             """,
@@ -415,6 +419,67 @@
             Console.WriteLine p == (Vec 1.0 2.0)
             """,
             "구조체는 C#처럼 넣을 때마다 복사되고 <code>==</code>는 필드를 비교해요. 클래스는 같은 객체를 가리키고 <code>==</code>는 같은 객체인지 봐요."),
+        new("배열과 Array 모듈", """
+            using Jyuno
+
+            xs = [5, 3, 8, 1, 9]  // 배열 (long[])
+            Console.WriteLine xs[^1]  // 끝에서 첫째
+            Console.WriteLine xs[1..^1]  // 슬라이스
+            Console.WriteLine [0, ...xs]  // 스프레드
+            Console.WriteLine (xs.Map { x => x * x })
+            Console.WriteLine (xs.Fold 0 { acc, x => acc + x })
+            List<long> list = [1, 2]  // 리스트는 타입을 적어서
+            list.Add 3
+            Console.WriteLine list
+            """,
+            "타입을 적지 않은 <code>[…]</code>는 배열이고, 받는 자리의 타입이 <code>List</code>나 <code>HashSet</code>이면 그 컬렉션이 돼요. F#의 <code>Array</code> 모듈 함수를 <code>xs.Map f</code>처럼 멤버로 불러요. (preview.5)"),
+        new("연산자 오버로드", """
+            using Jyuno
+
+            struct Vec2 { double x, double y =>
+                X = x
+                Y = y
+            }
+            Vec2 operator+ { Vec2 a, Vec2 b => Vec2 (a.X + b.X) (a.Y + b.Y) }
+            Vec2 operator* { Vec2 a, double k => Vec2 (a.X * k) (a.Y * k) }
+
+            p = (Vec2 1 2) + (Vec2 3 4)
+            p += Vec2 1 1  // 복합 대입도 됨
+            Console.WriteLine p * 2
+            """,
+            "<code>반환타입 operator기호 { 매개변수 => 본문 }</code>으로 클래스와 구조체에 연산자를 정의해요. 본문이 식 하나면 <code>return</code>을 생략해요. (preview.5)"),
+        new("프로퍼티와 private", """
+            using Jyuno
+
+            class Temperature {
+                private celsius = 0.0  // 타입 안에서만 보임
+                double Celsius, get { celsius }, set { v =>
+                    if v < -273.15 { throw "too cold" }
+                    celsius = v
+                }
+                double Fahrenheit, get { celsius * 9 / 5 + 32 }
+            }
+            t = Temperature
+            t.Celsius = 100
+            t.Celsius += 5
+            Console.WriteLine t.Fahrenheit
+            """,
+            "<code>get</code>과 <code>set</code>이 있는 프로퍼티, <code>bool this[]</code> 인덱서, <code>private</code> 멤버를 만들 수 있어요. (preview.5)"),
+        new("C처럼 넓은 형변환", """
+            using Jyuno
+
+            long big = 5000000000
+            int i = big  // 넘치는 비트는 버림
+            int t = 3.9  // 0 쪽으로 버림
+            bool on = 2  // 0이 아니면 true
+            Console.WriteLine i + " " + t + " " + on
+            count = 3
+            while count {  // count != 0
+                Console.Write count + " "
+                count -= 1
+            }
+            """,
+            "숫자, <code>char</code>, <code>bool</code> 사이는 C 계열 언어처럼 형변환을 적지 않아도 자동으로 바뀌어요. 문자열과 객체, <code>T?</code>에서 <code>T</code>로는 바뀌지 않아요. (preview.5)"),
         new("컬렉션과 Json", """
             using Jyuno
 
@@ -437,7 +502,7 @@
     static readonly ModeInfo[] Modes = [
         new("Interpret", "트리를 타입별 노드로 한번 바꿔 두고 실행해요. IL을 만들지 않아요. (기본값)", "컴파일이 빨라야 할 때, JIT를 쓸 수 없는 곳 (iOS, Unity IL2CPP)", true),
         new("JIT", "파일과 함수를 Expression 트리로 바꾸고 .NET JIT로 컴파일해요. 함수는 처음 불릴 때 컴파일해요.", "오래 도는 스크립트", true),
-        new("AOT (Native C#)", "스크립트를 C# 코드로 바꿔서 프로그램과 함께 컴파일해요. 실행할 때 파싱, 타입 검사, IL 생성이 없어요.", "NativeAOT, iOS, Unity IL2CPP에서 컴파일한 코드의 속도로. <code>jyuno build --aot</code>", false),
+        new("AOT (Native C#)", "스크립트를 C# 코드로 바꿔서 프로그램과 함께 컴파일해요. 실행할 때 파싱, 타입 검사, IL 생성이 없어요.", "NativeAOT, iOS, Unity IL2CPP에서 컴파일한 코드의 속도로. <code>jyuno build --aot</code>, MSBuild의 <code>Jyuno.Build</code>", false),
         new("Native JS", "스크립트를 JavaScript 파일 하나로 바꿔요. 런타임이 파일 안에 들어 있어서 따로 설치할 것이 없어요.", "Node.js, 브라우저. (스레드와 <code>decimal</code>은 쓸 수 없음)", true),
     ];
 
@@ -487,6 +552,14 @@
         string js = runtime.GenerateJavaScriptFile("main.uno");
         """;
 
+    const string BuildCode = """
+        <ItemGroup>
+          <PackageReference Include="Jyuno.Build" Version="2.0.0-preview.6" />
+          <JyunoScript Include="Scripts/game.uno" />
+        </ItemGroup>
+        <!-- 프로그램에서: MyGame.Game.Run(runtime) -->
+        """;
+
     const string ThreadCode = """
         using Jyuno
 
@@ -506,16 +579,17 @@
     static readonly (string Version, string Date, string Text)[] Timeline = [
         ("2.0.0-preview.2", "2026-12-04", "새 언어와 두 실행 방식 Interpret, JIT. 타입 추론, 중괄호 블록, 네임스페이스, 멤버 호출, <code>Wait</code>, 스레드와 <code>yield</code>, <code>lock</code>"),
         ("2.0.0-preview.3", "2026-12-05", "AOT(Native C#)와 Native JS: 스크립트를 C# 코드나 JavaScript 파일 하나로"),
-        ("2.0.0-preview.4", "2026-12-06", "클래스, 구조체, 인터페이스와 표준 API (컬렉션, <code>bigint</code>, Json, 날짜와 시간, 서식과 유틸). <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
-        ("next 분기", "지금", "코드 리뷰에서 찾은 문제 고치기: 조건 연산자와 null, null 좁히기와 람다, 네임스페이스 타입의 짧은 이름, 자기 자신을 담은 컬렉션의 출력 <code>[...]</code> 등"),
+        ("2.0.0-preview.4", "2026-12-06", "클래스, 구조체, 인터페이스와 표준 API (컬렉션, <code>bigint</code>, Json, 날짜와 시간, 서식과 유틸)"),
+        ("2.0.0-preview.5", "2026-12-10", "새 함수 선언 <code>long Mul { int x, long y => … }</code>(호이스팅, 식 하나면 <code>return</code> 생략), 배열과 F#의 <code>Array</code> 모듈, 슬라이스와 스프레드, 연산자 오버로드, <code>private</code>, 프로퍼티, 인덱서, C처럼 넓은 암묵적 형변환"),
+        ("2.0.0-preview.6", "next 분기", "Native AOT: 실행 중 제네릭 생성을 없애고, AOT로 만든 코드를 실행하는 쪽에서 컴파일러를 분리해서 트리밍/AOT 경고 0개. <code>import</code>는 include처럼. JyunoSdk의 MSBuild 통합 <code>Jyuno.Build</code>. <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
     ];
 
-    static readonly string[] Todo = ["연산자 오버로딩", "private 멤버", "파일 라이브러리", "정규식", "메모리 한도", "1.x 변환기 (jyuno migrate)"];
+    static readonly string[] Todo = ["파일 라이브러리", "정규식", "메모리 한도", "1.x 변환기 (jyuno migrate)"];
 
     const string RaceCode = """
         using Jyuno
 
-        int CountPrimes, int limit {
+        int CountPrimes { int limit =>
             bool[] composite = Array.New limit + 1
             int count = 0
             int i = 2
