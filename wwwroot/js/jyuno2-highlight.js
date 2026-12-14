@@ -3,14 +3,14 @@
 
 const keywords = new Set(['using', 'import', 'namespace', 'class', 'struct', 'interface', 'auto', 'const', 'constexpr', 'void',
     'if', 'else', 'while', 'repeat', 'for', 'in', 'break', 'continue', 'return', 'try', 'catch', 'finally', 'throw',
-    'ttl', 'yield', 'lock', 'this', 'base']);
+    'ttl', 'yield', 'lock', 'this', 'base', 'operator', 'private', 'get', 'set']);
 const constants = new Set(['null', 'true', 'false']);
 const types = new Set(['sbyte', 'byte', 'short', 'ushort', 'int', 'uint', 'long', 'ulong', 'float', 'double', 'decimal', 'char', 'bool',
     'string', 'object', 'bigint', 'List', 'Dictionary', 'HashSet', 'Queue', 'Stack', 'PriorityQueue', 'Func', 'Action', 'KeyValuePair',
-    'DateTime', 'TimeSpan', 'Stopwatch', 'JsonValue', 'StringBuilder', 'Random', 'Error']);
+    'DateTime', 'TimeSpan', 'Stopwatch', 'JsonValue', 'StringBuilder', 'Random', 'Error', 'Tuple']);
 // 라이브러리 네임스페이스: 'Console.WriteLine'처럼 뒤에 점이 오면 함수로 칠함
 const libraries = new Set(['Jyuno', 'Console', 'Math', 'String', 'Char', 'Convert', 'List', 'Array', 'Dictionary', 'HashSet', 'Queue',
-    'Stack', 'PriorityQueue', 'BigInt', 'Json', 'DateTime', 'TimeSpan', 'Stopwatch', 'StringBuilder', 'Base64', 'Hash', 'Random', 'Guid',
+    'Stack', 'PriorityQueue', 'Tuple', 'BigInt', 'Json', 'DateTime', 'TimeSpan', 'Stopwatch', 'StringBuilder', 'Base64', 'Hash', 'Random', 'Guid',
     'Thread', 'Threading']);
 // 바로 쓰는 라이브러리 함수 (using Jyuno 뒤의 짧은 이름)
 const functions = new Set(['Add', 'Sub', 'Wait', 'Thread']);

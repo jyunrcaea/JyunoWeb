@@ -5,6 +5,8 @@
     사이트(JyunoWeb)는 1.x 패키지를 쓰고, 한 프로젝트에 같은 패키지의 두 버전을 넣을수 없으므로 따로 빌드합니다.
     게시하면 _framework 폴더가 ../wwwroot/next-engine/_framework 로 복사됩니다. (그 다음 사이트를 빌드하거나 게시)
       dotnet publish Next/JyunoNext.csproj -c Release
+    NuGet에 아직 없는 Jyuno 버전은 소스로 빌드합니다. JyunoSource에 Jyuno.csproj 경로를 넘기세요. (JyunoSdk와 같은 방식)
+      dotnet publish Next/JyunoNext.csproj -c Release -p:JyunoSource=../Jyuno/Jyuno.csproj
   -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -17,8 +19,19 @@
     <WasmEnableTimeZoneSupport>false</WasmEnableTimeZoneSupport>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Jyuno" Version="2.0.0-preview.4" />
+  <!-- 사용할 Jyuno 버전. 배포 워크플로우는 2.0.0-preview.6을 NuGet 대신 Jyuno 소스(deploy.yml의 JYUNO_REF)로 빌드함 -->
+  <PropertyGroup>
+    <JyunoVersion>2.0.0-preview.6</JyunoVersion>
+    <JyunoSource></JyunoSource>
+    <!-- 상대 경로는 저장소 최상위 기준 -->
+    <JyunoSourcePath Condition="'$(JyunoSource)' != ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)/..', '$(JyunoSource)'))))</JyunoSourcePath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(JyunoSource)' == ''">
+    <PackageReference Include="Jyuno" Version="$(JyunoVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(JyunoSource)' != ''">
+    <ProjectReference Include="$(JyunoSourcePath)" />
   </ItemGroup>
 
   <ItemGroup>
