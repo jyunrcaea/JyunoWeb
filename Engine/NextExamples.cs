@@ -188,6 +188,58 @@ public static class NextExamples
         Console.WriteLine "0.1초 동안 " + (n > 0 ? "열심히" : "조금") + " 돌았어요"
         """);
 
+    public static readonly NextExample EnumSwitch = new(
+        "enum-switch" ,
+        "시작하기" ,
+        "enum과 switch" ,
+        "enum은 이름이 붙은 상수의 묶음이고, switch는 맞는 케이스 하나를 값으로 쓰거나 문장으로 실행해요. '상수 => continue'는 다음 케이스로 이어집니다. (preview.7)" ,
+        """
+        using Jyuno
+
+        enum Rank {
+            Bronze = 1
+            Silver              // 값이 없으면 앞의 값 + 1
+            Gold
+            10 = Master         // 값을 앞에 써도 됨
+        }
+        enum Op { base = string, Add = "+", Sub = "-", Mul = "*" }
+
+        // 함수의 본문이 switch 하나면 그 값을 반환
+        string Title { Rank r => switch r [
+            Rank.Bronze => "브론즈"
+            Rank.Silver => "실버"
+            Rank.Gold => "골드"
+            Rank.Master => "마스터"
+            "랭크 " + r         // 상수가 없는 마지막 케이스: 기본값
+        ] }
+        Console.WriteLine (Title Rank.Gold)
+        Console.WriteLine (Title 7)
+        Console.WriteLine Rank.Silver + Rank.Master     // 읽은 값은 상수 그대로
+
+        int Calc { Op op, int a, int b => switch op [
+            Op.Add => a + b
+            Op.Sub => a - b
+            Op.Mul => a * b
+            throw "모르는 연산: " + op
+        ] }
+        for op in ["+", "-", "*", "/"] {
+            try {
+                Console.WriteLine "7 " + op + " 3 = " + (Calc op 7 3)
+            } catch e {
+                Console.WriteLine e.Message
+            }
+        }
+
+        // 문장으로 쓰는 switch: 기본 케이스가 없어도 됨
+        for day in Array.Range 1 7 {
+            switch day [
+                6 => continue               // 다음 케이스의 본문으로
+                7 { Console.WriteLine day + "일: 쉬는 날" }
+                5 { Console.WriteLine day + "일: 불금" }
+            ]
+        }
+        """);
+
     public static readonly NextExample Input = new(
         "input" ,
         "시작하기" ,
@@ -342,7 +394,7 @@ public static class NextExamples
 
         class BitSet { size =>
             private data = int[] ((size + 31) / 32)
-            bool this[], get { i => data[i / 32] & (1 << (i % 32)) }, set { i, on =>
+            bool this[], get { i => (data[i / 32] & (1 << (i % 32))) != 0 }, set { i, on =>
                 if on { data[i / 32] |= 1 << (i % 32) } else { data[i / 32] &= ~(1 << (i % 32)) }
             }
         }
@@ -351,6 +403,55 @@ public static class NextExamples
         b[7] = true
         b[7] = false
         Console.WriteLine b[40] + " " + b[7]
+        """);
+
+    public static readonly NextExample Generics = new(
+        "generics" ,
+        "타입 만들기" ,
+        "제네릭" ,
+        "함수와 타입에 타입 매개변수 <T>를 써요. 타입 인자는 인자에서 추론하고, 제약은 꺾쇠 안의 이름 앞에 <INumber T>처럼 적어요. 제네릭 인터페이스, 상속, 메서드, 연산자도 됩니다. (preview.6, preview.7)" ,
+        """
+        using Jyuno
+
+        // 제네릭 함수: 타입 인자는 부를 때 추론. INumber는 숫자만 받는 제약
+        T Max<INumber T> { T a, T b => a > b ? a : b }
+        Console.WriteLine (Max 3 9)
+        Console.WriteLine (Max 1 2.5)           // 넓은 쪽인 double
+        Console.WriteLine (Max<int> 3 9)        // 직접 적어도 됨
+
+        // 제네릭 타입과 메서드, 그 안의 연산자
+        struct Vec<INumber T> { T x, T y =>
+            X = x
+            Y = y
+            Vec<T> operator+ { Vec<T> a, Vec<T> b => Vec (a.X + b.X) (a.Y + b.Y) }
+        }
+        Console.WriteLine (Vec 1 2) + (Vec 3 4)
+        Console.WriteLine (Vec 0.5 1.5) + (Vec 1.0 1.0)
+
+        class Box<T> { T v =>
+            V = v
+            Box<U> Map<U> { Func<T, U> f => Box (f V) }
+        }
+        b = Box 20
+        Console.WriteLine (b.Map { x => "#" + x }).V    // Box<string>
+
+        // 제네릭 상속과 인터페이스
+        interface ISource<T> { T Next }
+        class Counter<T> { T start, T step =>
+            this ISource<T>
+            Cur = start
+            Step = step
+            T Next {
+                r = Cur
+                Cur = Cur + Step
+                return r
+            }
+        }
+        class Evens {
+            base = Counter<int> 0 2
+        }
+        int Take3 { ISource<int> s => s.Next + s.Next + s.Next }
+        Console.WriteLine (Take3 Evens)                 // 0 + 2 + 4
         """);
 
     public static readonly NextExample Namespaces = new(
@@ -530,7 +631,7 @@ public static class NextExamples
         "constexpr" ,
         "컴파일과 실행" ,
         "constexpr과 const" ,
-        "constexpr 함수를 상수 인자로 부르면 컴파일할 때 계산해요. 인자가 상수가 아니면 실행할 때 보통 함수처럼 불려요." ,
+        "constexpr 함수를 상수 인자로 부르면 컴파일할 때 계산해요. constexpr 매개변수는 상수만 받고, constexpr 컬렉션은 원소까지 상수예요. (매개변수와 컬렉션은 preview.7)" ,
         """
         using Jyuno
 
@@ -553,6 +654,21 @@ public static class NextExamples
             Console.Write (Pow2 i) + " "
         }
         Console.WriteLine
+
+        // constexpr 컬렉션: 원소와 Length도 상수
+        constexpr fibo = [0, 1, 1, 2, 3, 5, 8]
+        const int Last = fibo[^1]
+        Console.WriteLine Last + ", " + fibo.Length + "개"
+        copy = fibo             // 변수에 넣을 때만 복사
+        copy[0] = 100
+        Console.WriteLine copy[0] + ", 원래 값은 " + fibo[0]
+
+        // constexpr 매개변수: 그 인자는 컴파일할 때 정해져야 함 (함수는 실행할 때 부름)
+        void Log { constexpr string tag, msg => Console.WriteLine "[" + tag + "] " + msg }
+        auto Pick { constexpr int[] table, int i => table[i % table.Length] }
+        for i in Array.Range 3 {
+            Log "피보나치" (Pick fibo i + 5)
+        }
         """);
 
     public static readonly NextExample TypeErrors = new(
@@ -637,7 +753,7 @@ public static class NextExamples
         Console.WriteLine "걸린 시간: " + w.ElapsedMilliseconds + "ms"
         """);
 
-    public static readonly IReadOnlyList<NextExample> All = [Hello , Types , Functions , Arrays , Control , Input , Classes , Structs , Operators , Namespaces , Collections , Json , Datetime , Bigint , Constexpr , TypeErrors , Host , Bench];
+    public static readonly IReadOnlyList<NextExample> All = [Hello , Types , Functions , Arrays , Control , EnumSwitch , Input , Classes , Structs , Operators , Generics , Namespaces , Collections , Json , Datetime , Bigint , Constexpr , TypeErrors , Host , Bench];
 
     public static IEnumerable<(string Group, IEnumerable<NextExample> Items)> Groups =>
         All.GroupBy(e => e.Group).Select(g => (g.Key, (IEnumerable<NextExample>)g));

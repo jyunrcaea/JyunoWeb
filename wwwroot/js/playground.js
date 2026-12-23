@@ -68,8 +68,8 @@ export class Editor {
                 this.insert('\n' + indentation);
                 return;
             }
-            // 중괄호 문법(2.0): 빈 줄에서 '}'를 치면 한 단계 내어씀
-            if (this.braces && e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            // 중괄호 문법(2.0): 빈 줄에서 '}'나 ']'를 치면 한 단계 내어씀
+            if (this.braces && (e.key === '}' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 const { value, selectionStart, selectionEnd } = this.input;
                 const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
                 const before = value.slice(lineStart, selectionStart);
@@ -77,7 +77,7 @@ export class Editor {
                     e.preventDefault();
                     const keep = before.length - Math.min(4, before.length);
                     this.input.setSelectionRange(lineStart + keep, selectionStart);
-                    this.insert('}');
+                    this.insert(e.key);
                 }
             }
         });
