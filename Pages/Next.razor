@@ -9,12 +9,12 @@
     <div class="hero-glow"></div>
     <div class="container nj-hero-inner">
         <a class="pill" href="https://github.com/jyunrcaea/Jyuno/tree/next" target="_blank" rel="noopener">
-            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.6 · next 분기 →
+            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.8 · next 분기 →
         </a>
         <h1>Jyuno 2.0,<br /><span class="grad">타입이 있는</span> 작은 언어로</h1>
         <p class="lead">
             지금 준비 중인 Jyuno 2.0은 언어를 처음부터 다시 만든 버전이에요.
-            중괄호 블록과 .NET 이름의 라이브러리, <b>실행하기 전에 끝나는 타입 검사</b>, 클래스와 인터페이스, 배열과 연산자 오버로드를 갖췄고,
+            중괄호 블록과 .NET 이름의 라이브러리, <b>실행하기 전에 끝나는 타입 검사</b>, 클래스와 제네릭, <code>enum</code>과 <code>switch</code>, 배열을 갖췄고,
             같은 스크립트를 인터프리터, JIT, C# 코드, JavaScript 네 가지 방식으로 똑같이 실행해요.
         </p>
         <div class="hero-actions">
@@ -201,7 +201,7 @@
                             <tr><td><code>JyunoCompileException</code></td><td>문법, 이름, 타입 오류 (<code>Errors</code>에 파일, 줄, 칸)</td><td>-</td></tr>
                             <tr><td><code>JyunoException</code></td><td>실행 중의 오류 (<code>Line</code>, <code>File</code>)</td><td>잡을 수 있음</td></tr>
                             <tr><td><code>JyunoThrownException</code></td><td>아무도 잡지 않은 <code>throw</code> (<code>Value</code>)</td><td>잡을 수 있음</td></tr>
-                            <tr><td><code>JyunoLimitException</code></td><td>호출 깊이, 스레드 수, 문자열 길이, 원소 수 등의 한도</td><td>잡을 수 없음</td></tr>
+                            <tr><td><code>JyunoLimitException</code></td><td>호출 깊이, 스레드 수, 문자열 길이, 원소 수, 메모리(<code>runtime.MemoryLimit</code>) 등의 한도</td><td>잡을 수 없음</td></tr>
                             <tr><td>호스트 함수의 예외</td><td>원래 예외 그대로 실행 밖으로</td><td>잡을 수 없음</td></tr>
                         </tbody>
                     </table>
@@ -278,7 +278,7 @@
         <div class="cta-inner">
             <div>
                 <h2>2.0을 지금 실행해 보세요</h2>
-                <p>설치 없이, 브라우저 안의 2.0 엔진으로. 예제 18개가 준비되어 있어요.</p>
+                <p>설치 없이, 브라우저 안의 2.0 엔진으로. 예제 20개가 준비되어 있어요.</p>
             </div>
             <div class="cta-actions">
                 <a class="btn btn-light btn-lg" href="next/playground">▶ 2.0 플레이그라운드</a>
@@ -327,11 +327,12 @@
         ("블록", "<code>if … end</code>, <code>func … endfunc</code>", "중괄호 <code>{ }</code>. 한 줄이면 <code>if x == y { return 1 }</code>"),
         ("이름", "<code>console.writeline</code> (점도 이름의 일부)", "<code>Console.WriteLine</code>: 점은 네임스페이스와 멤버를 잇는 연산자, <code>using Jyuno</code>로 줄여 씀"),
         ("타입", "실행 중에 값으로 정해짐", "<code>int</code>, <code>long</code>, <code>string</code>, <code>T?</code> 등 .NET 타입과 타입 추론. 타입 오류는 실행 전에"),
-        ("함수", "<code>func 이름</code>과 <code>param</code>", "<code>long Mul { int x, long y => … }</code>(호이스팅), <code>auto</code> 함수, 식 하나면 <code>return</code> 생략, 람다 <code>{ x => x * 2 }</code>, <code>constexpr</code>"),
+        ("함수", "<code>func 이름</code>과 <code>param</code>", "<code>long Mul { int x, long y => … }</code>(호이스팅), <code>auto</code> 함수, 식 하나면 <code>return</code> 생략, 람다 <code>{ x => x * 2 }</code>, 제네릭 <code>T Max&lt;T&gt; { … }</code>, <code>constexpr</code>"),
         ("함수 값", "<code>@이름</code>", "<code>:이름</code>"),
         ("멤버 호출", "<code>string.trim s</code>", "<code>s.Trim</code>, <code>xs.Add 4</code>도 됨"),
         ("배열", "리스트 하나", "<code>[1, 2, 3]</code>은 배열, <code>int[10]</code>, <code>xs[^1]</code>, 슬라이스 <code>xs[1..^1]</code>, 스프레드 <code>[0, ...xs]</code>, F#의 <code>Array</code> 모듈"),
-        ("직접 만드는 타입", "<code>struct</code>", "<code>class</code>(상속, 가상 함수), <code>struct</code>(값), <code>interface</code>, 연산자 오버로드, 프로퍼티, 인덱서, <code>private</code>"),
+        ("직접 만드는 타입", "<code>struct</code>", "<code>class</code>(상속, 가상 함수), <code>struct</code>(값), <code>interface</code>, 연산자 오버로드, 프로퍼티, 인덱서, <code>private</code>, 제네릭 <code>Box&lt;T&gt;</code>"),
+        ("상수와 분기", "-", "<code>const</code>, <code>constexpr</code> 컬렉션, <code>enum</code>, 값으로도 문장으로도 쓰는 <code>switch x [ … ]</code>"),
         ("이름 묶기", "-", "<code>namespace</code>, <code>using</code>, 호스트가 허용한 <code>import</code>"),
         ("줄 번호", "0부터, <code>goto</code>와 레이블", "1부터, <code>goto</code> 없음"),
         ("실행 방식", "인터프리터", "Interpret, JIT, AOT(C# 코드), Native JS"),
@@ -465,21 +466,88 @@
             Console.WriteLine t.Fahrenheit
             """,
             "<code>get</code>과 <code>set</code>이 있는 프로퍼티, <code>bool this[]</code> 인덱서, <code>private</code> 멤버를 만들 수 있어요. (preview.5)"),
-        new("C처럼 넓은 형변환", """
+        new("제네릭", """
             using Jyuno
 
-            long big = 5000000000
-            int i = big  // 넘치는 비트는 버림
-            int t = 3.9  // 0 쪽으로 버림
-            bool on = 2  // 0이 아니면 true
-            Console.WriteLine i + " " + t + " " + on
-            count = 3
-            while count {  // count != 0
-                Console.Write count + " "
-                count -= 1
+            // INumber: 숫자만 받는 제약
+            T Max<INumber T> { T a, T b => a > b ? a : b }
+            Console.WriteLine (Max 3 9)
+            Console.WriteLine (Max 1 2.5)  // 넓은 쪽인 double
+
+            class Box<T> { T v =>
+                V = v
+                Box<U> Map<U> { Func<T, U> f => Box (f V) }
+            }
+            b = Box 20  // Box<long>
+            Console.WriteLine (b.Map { x => "#" + x }).V
+            """,
+            "타입 인자는 부를 때 추론하고, <code>Max&lt;int&gt; 3 9</code>처럼 적어도 돼요. 제약은 꺾쇠 안의 이름 앞에 적어요. 제네릭 인터페이스, 상속, 메서드, 연산자도 돼요. (preview.6, preview.7)"),
+        new("enum", """
+            using Jyuno
+
+            enum Rank {
+                Bronze = 1
+                Silver  // 앞의 값 + 1
+                10 = Master  // 값을 앞에 써도 됨
+            }
+            enum Op { base = string, Add = "+", Sub = "-" }
+
+            Rank r = Rank.Silver
+            Console.WriteLine r + Rank.Master
+            Console.WriteLine r == 2
+            Console.WriteLine Op.Add
+            """,
+            "이름이 붙은 상수의 묶음이에요. 값은 숫자, <code>char</code>, <code>bool</code>, <code>string</code>이 될 수 있고, 읽으면 그 상수 그대로예요. <code>base = 타입</code>을 적으면 그 타입의 값만 받아요. (preview.7)"),
+        new("switch", """
+            using Jyuno
+
+            string Name { int x => switch x [
+                1 => "one"
+                2 => "two"
+                "more"  // 기본값
+            ] }
+            Console.WriteLine (Name 2) + ", " + (Name 5)
+
+            for x in [1, 2, 3] {
+                switch x [
+                    1 => continue  // 다음 케이스로
+                    2 { Console.WriteLine "1이나 2" }
+                    { Console.WriteLine "나머지" }
+                ]
             }
             """,
-            "숫자, <code>char</code>, <code>bool</code> 사이는 C 계열 언어처럼 형변환을 적지 않아도 자동으로 바뀌어요. 문자열과 객체, <code>T?</code>에서 <code>T</code>로는 바뀌지 않아요. (preview.5)"),
+            "맞는 케이스 하나를 값으로 쓰거나(<code>=&gt;</code>) 문장으로 실행해요(<code>{ }</code>). 케이스는 저절로 끝나고, 케이스의 상수가 겹치면 실행 전에 오류로 알려줘요. (preview.7)"),
+        new("constexpr", """
+            using Jyuno
+
+            constexpr long Pow2 { int n =>
+                long r = 1
+                repeat n { r *= 2 }
+                return r
+            }
+            constexpr sizes = [Pow2 4, Pow2 8, Pow2 10]
+            Console.WriteLine sizes[^1]  // 컴파일할 때 1024
+
+            // 상수만 받는 매개변수
+            void Log { constexpr string tag, msg =>
+                Console.WriteLine "[" + tag + "] " + msg
+            }
+            Log "크기" sizes.Length
+            """,
+            "<code>constexpr</code> 함수는 컴파일할 때 계산하고, <code>constexpr</code> 컬렉션은 원소까지 상수예요. 매개변수에 적으면 그 인자는 실행 전에 정해지는 값이어야 해요. (매개변수와 컬렉션은 preview.7)"),
+        new("형변환 옵션", """
+            using Jyuno
+
+            int i = 7
+            long l = i  // 넓어지는 쪽은 자동
+            Console.WriteLine l + " " + i / 2.0
+
+            long big = 5000000000
+            int low = (int)big  // 넘치는 비트는 버림
+            int t = (int)3.9  // 0 쪽으로 버림
+            Console.WriteLine low + " " + t
+            """,
+            "기본은 C#처럼 넓어지는 변환만 자동이에요. 호스트가 <code>runtime.Conversion</code>을 <code>Strict</code>로 두면 모두 적어야 하고, <code>Lenient</code>로 두면 C 계열처럼 좁아지는 쪽과 숫자와 <code>bool</code> 사이도 자동이에요. (preview.6)"),
         new("컬렉션과 Json", """
             using Jyuno
 
@@ -554,7 +622,7 @@
 
     const string BuildCode = """
         <ItemGroup>
-          <PackageReference Include="Jyuno.Build" Version="2.0.0-preview.6" />
+          <PackageReference Include="Jyuno.Build" Version="2.0.0-preview.8" />
           <JyunoScript Include="Scripts/game.uno" />
         </ItemGroup>
         <!-- 프로그램에서: MyGame.Game.Run(runtime) -->
@@ -581,10 +649,12 @@
         ("2.0.0-preview.3", "2026-12-05", "AOT(Native C#)와 Native JS: 스크립트를 C# 코드나 JavaScript 파일 하나로"),
         ("2.0.0-preview.4", "2026-12-06", "클래스, 구조체, 인터페이스와 표준 API (컬렉션, <code>bigint</code>, Json, 날짜와 시간, 서식과 유틸)"),
         ("2.0.0-preview.5", "2026-12-10", "새 함수 선언 <code>long Mul { int x, long y => … }</code>(호이스팅, 식 하나면 <code>return</code> 생략), 배열과 F#의 <code>Array</code> 모듈, 슬라이스와 스프레드, 연산자 오버로드, <code>private</code>, 프로퍼티, 인덱서, C처럼 넓은 암묵적 형변환"),
-        ("2.0.0-preview.6", "next 분기", "Native AOT: 실행 중 제네릭 생성을 없애고, AOT로 만든 코드를 실행하는 쪽에서 컴파일러를 분리해서 트리밍/AOT 경고 0개. <code>import</code>는 include처럼. JyunoSdk의 MSBuild 통합 <code>Jyuno.Build</code>. <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
+        ("2.0.0-preview.6", "2026-12-20", "Native AOT(트리밍/AOT 경고 0개)와 JyunoSdk의 MSBuild 통합 <code>Jyuno.Build</code>, 제네릭 함수와 타입, 구조체의 인터페이스 구현, 메모리 한도 <code>Runtime.MemoryLimit</code>. 형변환은 옵션이 되었고 기본은 C#처럼 넓어지는 것만 자동"),
+        ("2.0.0-preview.7", "2026-12-23", "<code>enum</code>, <code>switch</code>, <code>constexpr</code> 매개변수와 컬렉션. 제네릭 인터페이스, 상속, 메서드, 연산자"),
+        ("2.0.0-preview.8", "2026-12-24", "최적화: 측정 프로그램 24개의 평균으로 preview.7보다 JIT는 4.6배, AOT는 5.3배, Native JS는 3.9배 빨라요. AOT는 <code>5 / 0</code>처럼 언제나 오류가 나는 상수 계산이 있으면 빌드할 때 알려줘요. <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
     ];
 
-    static readonly string[] Todo = ["파일 라이브러리", "정규식", "메모리 한도", "1.x 변환기 (jyuno migrate)"];
+    static readonly string[] Todo = ["파일 라이브러리", "정규식", "1.x 변환기 (jyuno migrate)"];
 
     const string RaceCode = """
         using Jyuno

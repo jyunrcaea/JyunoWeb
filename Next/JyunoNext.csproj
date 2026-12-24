@@ -19,9 +19,9 @@
     <WasmEnableTimeZoneSupport>false</WasmEnableTimeZoneSupport>
   </PropertyGroup>
 
-  <!-- 사용할 Jyuno 버전. 배포 워크플로우는 2.0.0-preview.6을 NuGet 대신 Jyuno 소스(deploy.yml의 JYUNO_REF)로 빌드함 -->
+  <!-- 사용할 Jyuno 버전 (NuGet) -->
   <PropertyGroup>
-    <JyunoVersion>2.0.0-preview.6</JyunoVersion>
+    <JyunoVersion>2.0.0-preview.8</JyunoVersion>
     <JyunoSource></JyunoSource>
     <!-- 상대 경로는 저장소 최상위 기준 -->
     <JyunoSourcePath Condition="'$(JyunoSource)' != ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)/..', '$(JyunoSource)'))))</JyunoSourcePath>

@@ -14,35 +14,19 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-# Jyuno 2.0 엔진은 NuGet에 아직 없는 버전이라서, 이 커밋의 Jyuno 소스로 빌드함 (JyunoSdk의 CI와 같은 방식)
-# Next/JyunoNext.csproj의 JyunoVersion을 올릴 때 그 버전의 Jyuno 커밋으로 함께 바꿈
-env:
-  JYUNO_REF: b00d237f3bb49f1930888d7318cd802d912e79a6  # 2.0.0-preview.6 (Jyuno #62, #63)
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: JyunoWeb
     steps:
-      # 사이트 프로젝트가 저장소의 .cs 파일을 모두 컴파일하므로, Jyuno 소스는 저장소 밖(나란히)에 둠
       - uses: actions/checkout@v5
-        with:
-          path: JyunoWeb
-      - uses: actions/checkout@v5
-        with:
-          repository: jyunrcaea/Jyuno
-          ref: ${{ env.JYUNO_REF }}
-          path: Jyuno
 
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 11.0.x
 
-      # Jyuno 2.0 프리뷰 엔진: 사이트와 다른 Jyuno 버전을 쓰므로 따로 게시해서 wwwroot/next-engine/_framework에 넣음
+      # Jyuno 2.0 프리뷰 엔진(NuGet의 Jyuno, 버전은 Next/JyunoNext.csproj의 JyunoVersion): 사이트와 다른 Jyuno 버전을 쓰므로 따로 게시해서 wwwroot/next-engine/_framework에 넣음
       - name: Publish Jyuno 2.0 engine
-        run: dotnet publish Next/JyunoNext.csproj -c Release -p:JyunoSource=../Jyuno/Jyuno.csproj
+        run: dotnet publish Next/JyunoNext.csproj -c Release
 
       - name: Publish
         run: dotnet publish JyunoWeb.csproj -c Release -o publish
@@ -64,7 +48,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: JyunoWeb/publish/wwwroot
+          path: publish/wwwroot
 
   deploy:
     needs: build

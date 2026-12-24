@@ -1,8 +1,8 @@
 // Jyuno 2.0 프리뷰 문법 강조 (next 분기의 Language/README.md 기준)
 // 1.x 강조(jyuno-highlight.js)와 같은 tok-* 클래스를 씁니다. 여러 줄 주석(/* */)이 있으므로 코드 전체를 한번에 나눕니다.
 
-const keywords = new Set(['using', 'import', 'namespace', 'class', 'struct', 'interface', 'auto', 'const', 'constexpr', 'void',
-    'if', 'else', 'while', 'repeat', 'for', 'in', 'break', 'continue', 'return', 'try', 'catch', 'finally', 'throw',
+const keywords = new Set(['using', 'import', 'namespace', 'class', 'struct', 'interface', 'enum', 'auto', 'const', 'constexpr', 'void',
+    'if', 'else', 'switch', 'while', 'repeat', 'for', 'in', 'break', 'continue', 'return', 'try', 'catch', 'finally', 'throw',
     'ttl', 'yield', 'lock', 'this', 'base', 'operator', 'private', 'get', 'set']);
 const constants = new Set(['null', 'true', 'false']);
 const types = new Set(['sbyte', 'byte', 'short', 'ushort', 'int', 'uint', 'long', 'ulong', 'float', 'double', 'decimal', 'char', 'bool',
@@ -104,7 +104,8 @@ export function highlightLines(code) {
                 else if (!dotted && libraries.has(word) && followedByDot) type = 'fn';
                 else if (dotted && prevWord && (libraries.has(prevWord) || prevWord === 'Jyuno')) type = 'fn';
                 else if (!dotted && types.has(word)) type = 'type';
-                else if (!dotted && functions.has(word)) type = 'fn';
+                // 'Add = "+"'처럼 이름을 새로 정하는 곳(enum의 멤버, 변수)은 라이브러리 함수가 아님
+                else if (!dotted && functions.has(word) && !/^\s*=(?![=>])/.test(line.slice(j))) type = 'fn';
                 html += span(type, word);
                 prevWord = word;
                 i = j;

@@ -19,8 +19,8 @@ export function create(root, dotnet, initialCode) {
         lineBase: 1,
         editor: {
             highlightLines,
-            // 줄이 '{'로 끝나면 다음 줄을 들여씀
-            opensBlock: (line) => /\{\s*(\/\/.*)?$/.test(line),
+            // 줄이 '{'나 '['(switch의 케이스 목록)로 끝나면 다음 줄을 들여씀
+            opensBlock: (line) => /[{[]\s*(\/\/.*)?$/.test(line),
             lineBase: 1,
             braces: true,
         },
