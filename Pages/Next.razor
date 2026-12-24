@@ -9,7 +9,7 @@
     <div class="hero-glow"></div>
     <div class="container nj-hero-inner">
         <a class="pill" href="https://github.com/jyunrcaea/Jyuno/tree/next" target="_blank" rel="noopener">
-            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.7 · next 분기 →
+            <span class="pill-tag">프리뷰</span> Jyuno 2.0.0-preview.8 · next 분기 →
         </a>
         <h1>Jyuno 2.0,<br /><span class="grad">타입이 있는</span> 작은 언어로</h1>
         <p class="lead">
@@ -622,7 +622,7 @@
 
     const string BuildCode = """
         <ItemGroup>
-          <PackageReference Include="Jyuno.Build" Version="2.0.0-preview.7" />
+          <PackageReference Include="Jyuno.Build" Version="2.0.0-preview.8" />
           <JyunoScript Include="Scripts/game.uno" />
         </ItemGroup>
         <!-- 프로그램에서: MyGame.Game.Run(runtime) -->
@@ -650,7 +650,8 @@
         ("2.0.0-preview.4", "2026-12-06", "클래스, 구조체, 인터페이스와 표준 API (컬렉션, <code>bigint</code>, Json, 날짜와 시간, 서식과 유틸)"),
         ("2.0.0-preview.5", "2026-12-10", "새 함수 선언 <code>long Mul { int x, long y => … }</code>(호이스팅, 식 하나면 <code>return</code> 생략), 배열과 F#의 <code>Array</code> 모듈, 슬라이스와 스프레드, 연산자 오버로드, <code>private</code>, 프로퍼티, 인덱서, C처럼 넓은 암묵적 형변환"),
         ("2.0.0-preview.6", "2026-12-20", "Native AOT(트리밍/AOT 경고 0개)와 JyunoSdk의 MSBuild 통합 <code>Jyuno.Build</code>, 제네릭 함수와 타입, 구조체의 인터페이스 구현, 메모리 한도 <code>Runtime.MemoryLimit</code>. 형변환은 옵션이 되었고 기본은 C#처럼 넓어지는 것만 자동"),
-        ("2.0.0-preview.7", "2026-12-23", "<code>enum</code>, <code>switch</code>, <code>constexpr</code> 매개변수와 컬렉션. 제네릭 인터페이스, 상속, 메서드, 연산자. <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
+        ("2.0.0-preview.7", "2026-12-23", "<code>enum</code>, <code>switch</code>, <code>constexpr</code> 매개변수와 컬렉션. 제네릭 인터페이스, 상속, 메서드, 연산자"),
+        ("2.0.0-preview.8", "2026-12-24", "최적화: 측정 프로그램 24개의 평균으로 preview.7보다 JIT는 4.6배, AOT는 5.3배, Native JS는 3.9배 빨라요. AOT는 <code>5 / 0</code>처럼 언제나 오류가 나는 상수 계산이 있으면 빌드할 때 알려줘요. <b>이 사이트의 2.0 플레이그라운드가 쓰는 버전</b>"),
     ];
 
     static readonly string[] Todo = ["파일 라이브러리", "정규식", "1.x 변환기 (jyuno migrate)"];

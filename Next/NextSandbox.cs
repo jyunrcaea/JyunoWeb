@@ -30,7 +30,7 @@ public static partial class NextSandbox
     static NextSandbox()
     {
         // Runtime의 In 기본값은 System.Console.In인데, 브라우저의 .NET에서는 Console.In을 읽으면 PlatformNotSupportedException이 남.
-        // (2.0 프리뷰의 new Runtime()이 그대로 실패함, preview.7에서도 같음) 미리 다른 리더를 넣어두면 Console.In은 그 리더를 돌려줌
+        // (2.0 프리뷰의 new Runtime()이 그대로 실패함, preview.8에서도 같음) 미리 다른 리더를 넣어두면 Console.In은 그 리더를 돌려줌
 #pragma warning disable CA1416 // 브라우저에서도 SetIn은 동작함 (읽기만 지원하지 않음)
         Console.SetIn(TextReader.Null);
 #pragma warning restore CA1416

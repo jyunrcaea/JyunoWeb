@@ -21,7 +21,7 @@
 
   <!-- 사용할 Jyuno 버전 (NuGet) -->
   <PropertyGroup>
-    <JyunoVersion>2.0.0-preview.7</JyunoVersion>
+    <JyunoVersion>2.0.0-preview.8</JyunoVersion>
     <JyunoSource></JyunoSource>
     <!-- 상대 경로는 저장소 최상위 기준 -->
     <JyunoSourcePath Condition="'$(JyunoSource)' != ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)/..', '$(JyunoSource)'))))</JyunoSourcePath>

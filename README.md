@@ -12,7 +12,7 @@
 - **Native JS** (`/native-js`) : Jyuno를 JavaScript로 변환하는 Native JS 소개와 연구 결과(성능, 호환성 검증, 제약), 브라우저에서 두 엔진을 직접 비교하는 데모
 - **문제 풀기** (`/problems`) : Jyuno로 푸는 온라인 저지. 53문제, 제출하면 브라우저 안에서 채점
 - **Jyuno 2.0 프리뷰** (`/next`) : 준비 중인 2.0(`next` 분기)의 소개. 1.x와의 차이, 새 문법, 실행 방식 네 가지와 브라우저 안의 속도 비교, 2.0 C# API, 로드맵
-- **2.0 플레이그라운드** (`/next/playground`) : 브라우저 안에서 Jyuno 2.0.0-preview.7을 Interpret, JIT, Native JS로 실행. 예제 20개, 변환된 JavaScript 보기
+- **2.0 플레이그라운드** (`/next/playground`) : 브라우저 안에서 Jyuno 2.0.0-preview.8을 Interpret, JIT, Native JS로 실행. 예제 20개, 변환된 JavaScript 보기
 
 다른 페이지는 모두 1.x(1.10.1) 기준입니다.
 
@@ -45,7 +45,7 @@ Blazor WebAssembly 앱이 NuGet의 `Jyuno`, `JyunoSdk.NativeJs` 패키지를 그
 ## 2.0 플레이그라운드는 어떻게 동작하나요?
 한 프로젝트에 같은 NuGet 패키지의 두 버전(1.x와 2.0)을 넣을수 없으므로, 2.0 엔진은 따로 빌드한 .NET 런타임입니다.
 
-- [`Next/JyunoNext.csproj`](Next/JyunoNext.csproj)는 NuGet의 `Jyuno` 2.0.0-preview.7을 참조하는 WebAssembly 프로젝트입니다. 게시하면 `_framework` 폴더가 `wwwroot/next-engine/_framework`로 복사되고(저장소에는 넣지 않음), 사이트를 게시할 때 함께 들어갑니다.
+- [`Next/JyunoNext.csproj`](Next/JyunoNext.csproj)는 NuGet의 `Jyuno` 2.0.0-preview.8을 참조하는 WebAssembly 프로젝트입니다. 게시하면 `_framework` 폴더가 `wwwroot/next-engine/_framework`로 복사되고(저장소에는 넣지 않음), 사이트를 게시할 때 함께 들어갑니다.
 - 버전을 올릴 때는 `JyunoVersion`과 함께 구문 강조([`wwwroot/js/jyuno2-highlight.js`](wwwroot/js/jyuno2-highlight.js))의 키워드, 예제([`Engine/NextExamples.cs`](Engine/NextExamples.cs)), 소개 페이지([`Pages/Next.razor`](Pages/Next.razor))의 코드와 버전 기록을 새 문법에 맞춥니다. 언어 규칙이 바뀌면 예전 예제가 컴파일 오류가 될수 있으니 모두 다시 실행해 보세요.
 - 2.0 플레이그라운드의 웹 워커([`wwwroot/js/jyuno-next-worker.js`](wwwroot/js/jyuno-next-worker.js))가 이 런타임을 띄우고, [`Next/NextSandbox.cs`](Next/NextSandbox.cs)의 `[JSExport]` 함수로 컴파일하고 실행합니다. 1.x 플레이그라운드와 같은 편집기, 터미널, 중지, 공유를 씁니다. ([`wwwroot/js/next-playground.js`](wwwroot/js/next-playground.js))
 - 실행 방식은 `Interpret`, `JIT`(브라우저의 .NET도 Expression 트리를 컴파일함), `Native JS`(`runtime.GenerateJavaScript`로 바꾼 코드를 워커의 JS 엔진이 실행)입니다. AOT(C# 코드로 바꾸기)는 브라우저에서 실행할 방법이 없어서 없습니다.
